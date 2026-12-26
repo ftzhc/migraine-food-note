@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#2E449A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ごはんノート">
+<title>片頭痛ごはんノート</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* ===== KIT:CSS:BEGIN （3アプリ共通の見た目。ここは各アプリで書き換えない） ===== */
+:root{
+  --navy:#2E449A; --deep:#1F2E5C; --cyan:#1DC2DD; --pale:#E6F7FB; --red:#C00000;
+  --ink:#1A1A1A; --gray:#595959; --line:#D9D9D9; --bg:#FFFFFF; --soft:#F5F7FA;
+  --ok:#1B7F4B; --amber:#9A5B00; --amber-bg:#FFF4DC; --red-bg:#FDECEC; --ok-bg:#E8F5EE;
+  --radius:14px; --tap:48px; --maxw:640px;
+  --font:"Yu Gothic","游ゴシック体",YuGothic,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,system-ui,sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--soft);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.7;font-weight:500;
+  -webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 枠組み */
+.app{max-width:var(--maxw);margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);display:flex;flex-direction:column}
+.app-header{padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.app-header .clinic{font-size:13px;color:var(--gray);font-weight:700;letter-spacing:.02em}
+.app-header h1{font-size:22px;line-height:1.3;color:var(--navy);font-weight:700}
+.app-main{flex:1;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+.view{display:none}
+.view.is-active{display:block}
+.view>h2{font-size:20px;color:var(--navy);font-weight:700;margin:4px 0 12px;line-height:1.4}
+
+/* 下のタブ */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)}
+.tabbar-inner{max-width:var(--maxw);margin:0 auto;display:flex}
+.tabbar button{flex:1;min-width:0;min-height:60px;border:0;background:none;padding:6px 2px 6px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:700;color:var(--gray);line-height:1.2}
+.tabbar button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current="page"]{color:var(--navy)}
+.tabbar button[aria-current="page"]::before{content:"";position:absolute;transform:translateY(-31px);width:36px;height:3px;border-radius:2px;background:var(--cyan)}
+.tabbar button{position:relative}
+
+/* カード・見出し */
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 14px}
+.card>h3{font-size:18px;color:var(--navy);font-weight:700;margin:0 0 8px;line-height:1.4}
+.card.pale{background:var(--pale);border-color:#BFE9F2}
+.lead{color:var(--gray);font-size:16px;margin:0 0 12px}
+.small{font-size:16px;color:var(--gray)}
+.center{text-align:center}
+.stack>*+*{margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+
+/* ボタン */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:10px 18px;border-radius:12px;
+  border:2px solid var(--navy);background:var(--bg);color:var(--navy);font-weight:700;font-size:17px;line-height:1.3;text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-danger{border-color:var(--red);color:var(--red)}
+.btn-danger.solid{background:var(--red);color:#fff}
+.btn-quiet{border-color:var(--line);color:var(--ink);font-weight:500}
+.btn-block{display:flex;width:100%}
+.btn-big{min-height:56px;font-size:19px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.icon-btn{min-width:var(--tap);min-height:var(--tap);border:1px solid var(--line);background:var(--bg);border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:var(--navy);font-weight:700}
+
+/* 選ぶボタン（1つ選ぶ＝seg、複数選ぶ＝chips） */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg.wrap{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.seg.cols2{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.seg button,.chips button{min-height:var(--tap);padding:8px 8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);
+  font-weight:700;font-size:16px;line-height:1.3;color:var(--ink)}
+.seg button[aria-pressed="true"],.seg button[aria-checked="true"],.chips button[aria-pressed="true"]{border-color:var(--navy);background:var(--navy);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:8px 14px}
+.chips button[aria-pressed="true"]::before{content:"✓ "}
+
+/* 入力 */
+.field{display:block;margin:0 0 12px}
+.field>.label,label.label{display:block;font-weight:700;font-size:16px;margin:0 0 4px}
+.field .hint{display:block;font-size:16px;color:var(--gray);font-weight:500}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=month],input[type=search],input[type=tel],input:not([type]),select,textarea{
+  display:block;min-width:0;max-width:100%;
+  width:100%;min-height:var(--tap);padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:18px}
+textarea{min-height:96px;resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{border-color:var(--navy);outline:none}
+input.num{font-size:26px;font-weight:700;text-align:center;letter-spacing:.02em;padding:8px 6px;font-variant-numeric:tabular-nums}
+input[aria-invalid="true"]{border-color:var(--red);background:var(--red-bg)}
+.err{color:var(--red);font-weight:700;font-size:16px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--tap)}
+.switch input{appearance:none;-webkit-appearance:none;width:56px;height:32px;border-radius:16px;background:#B9BEC7;position:relative;flex:none;margin:0;cursor:pointer}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--navy)}
+.switch input:checked::after{left:27px}
+
+/* お知らせ枠 */
+.note{border-radius:12px;padding:12px 14px;background:var(--pale);border:1px solid #BFE9F2;font-size:16px}
+.note.warn{background:var(--amber-bg);border-color:#F0D59A}
+.note.alert{background:var(--red-bg);border-color:#F2B8B8}
+.note.ok{background:var(--ok-bg);border-color:#BFE0CD}
+.note strong{font-weight:700}
+.demo-banner{background:var(--deep);color:#fff;text-align:center;font-weight:700;font-size:16px;padding:8px 12px}
+.privacy-line{display:flex;gap:8px;align-items:flex-start;font-size:16px;color:var(--gray);margin:0 0 14px}
+.privacy-line svg{flex:none;width:22px;height:22px;margin-top:3px;fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 数字のタイル */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.stat .k{font-size:16px;color:var(--gray);font-weight:700;line-height:1.4}
+.stat .v{font-size:30px;font-weight:700;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:16px;color:var(--gray);font-weight:700;margin-left:2px}
+
+/* 表 */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table.tbl{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+.tbl thead th{background:var(--pale);color:var(--navy);font-weight:700;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n,.tbl th.n{text-align:right;white-space:nowrap}
+
+/* 月の切り替え・日付の切り替え */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.pager .cur{font-size:19px;font-weight:700;color:var(--navy);text-align:center;flex:1}
+
+/* 画面の中の確認ダイアログ・トースト */
+.dialog-back{position:fixed;inset:0;z-index:50;background:rgba(20,28,56,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+@media(min-width:520px){.dialog-back{align-items:center}}
+.dialog{background:var(--bg);border-radius:18px;padding:20px;width:100%;max-width:440px;max-height:86vh;overflow:auto}
+.dialog h3{font-size:19px;color:var(--navy);margin:0 0 8px;font-weight:700}
+.dialog .actions{display:flex;gap:10px;margin-top:16px}
+.dialog .actions .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--deep);color:#fff;
+  padding:10px 18px;border-radius:999px;font-weight:700;font-size:16px;width:max-content;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+/* 説明ページの番号つき手順 */
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 12px 44px;min-height:36px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;
+  font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
+details.acc{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--bg)}
+details.acc>summary{list-style:none;cursor:pointer;min-height:var(--tap);padding:12px 44px 12px 14px;font-weight:700;position:relative;color:var(--navy)}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"＋";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px}
+details.acc[open]>summary::after{content:"－"}
+details.acc>.acc-body{padding:0 14px 14px}
+
+.print-only{display:none}
+.foot-notes{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:16px;color:var(--gray)}
+.foot-notes p+p{margin-top:8px}
+
+/* 印刷（A4縦） */
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  html,body{background:#fff}
+  body{font-size:10pt;line-height:1.45}
+  .app{max-width:none;min-height:0;display:block}
+  .app-header,.tabbar,.demo-banner,.toast,.dialog-back,.no-print{display:none!important}
+  .app-main{padding:0}
+  .view{display:none!important}
+  .view.is-print{display:block!important}
+  .print-only{display:block}
+  .card{border:0;padding:0;margin:0 0 6mm;break-inside:avoid}
+  .table-wrap{border:0;overflow:visible}
+  table.tbl{font-size:8.5pt}
+  .tbl th,.tbl td{padding:1.2mm 1.5mm;border:0.3pt solid #888}
+  .tbl thead th{background:#E6F7FB!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1pt solid #2E449A;padding-bottom:2mm;margin-bottom:3mm}
+  .print-head .t{font-size:15pt;font-weight:700;color:#2E449A}
+  .print-head .c{font-size:9pt;color:#595959}
+  .print-id{display:flex;gap:8mm;margin:0 0 3mm;font-size:10pt}
+  .print-id span{flex:1;border-bottom:0.5pt solid #000;padding-bottom:1mm;min-height:7mm}
+  .stats{grid-template-columns:repeat(4,1fr);gap:2mm}
+  .stat{padding:1.5mm 2mm;border:0.3pt solid #888;border-radius:1.5mm}
+  .stat .k{font-size:8pt}.stat .v{font-size:13pt}.stat .v small{font-size:8pt}
+  a{color:inherit;text-decoration:none}
+}
+/* ===== KIT:CSS:END ===== */
+
+/* ===== APP CSS ===== （このアプリだけの見た目。色は共通の変数だけを使う） */
+h4{margin:12px 0 2px;font-size:16px;font-weight:700;color:var(--navy);line-height:1.4}
+.gap-t{margin-top:12px}
+.gap-b{margin-bottom:14px}
+.gap-b8{margin-bottom:8px}
+ul.plain{list-style:none;padding:0;margin:8px 0 0}
+ul.plain li{padding:2px 0 2px 1em;text-indent:-1em}
+ul.plain li::before{content:"・"}
+.sec{font-size:18px;color:var(--navy);font-weight:700;line-height:1.4;margin:20px 0 8px}
+.card>h3 .opt{font-size:16px;color:var(--gray);font-weight:500}
+.group-label{font-weight:700;font-size:16px;margin:12px 0 4px}
+.icon-btn[disabled]{opacity:.35;cursor:not-allowed}
+
+/* きょう：日付と状態 */
+.pager .cur{line-height:1.35}
+.cur-sub{display:block;font-size:16px;color:var(--gray);font-weight:700}
+.status-line{font-size:16px;color:var(--gray);text-align:center;margin:-4px 0 12px}
+.status-line.is-dirty,.save-note.is-dirty{color:var(--amber);font-weight:700}
+.save-note{font-size:16px;color:var(--ok);font-weight:700;text-align:center;margin:0 0 8px;min-height:1.7em}
+.save-area{margin:18px 0 8px}
+.hint-warn{color:var(--amber);font-weight:700;font-size:16px;margin-top:8px}
+/* きょう：保存していない入力があるあいだ、下のタブのすぐ上に出しておく「保存する」の帯 */
+.save-bar{position:-webkit-sticky;position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:10px;
+  margin-top:14px;padding:8px 8px 8px 14px;border:2px solid var(--amber);border-radius:14px;background:var(--amber-bg);
+  font-size:16px;font-weight:700;line-height:1.4;color:var(--amber);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.save-bar .btn{flex:none}
+.chip-hint{font-size:16px;color:var(--gray);margin-top:10px}
+
+/* きょう：食事 */
+.meal-row+.meal-row{margin-top:6px}
+
+/* きょう：飲みものの数 */
+.cnt{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;row-gap:2px;padding:10px 0;border-top:1px solid var(--line)}
+.cnt .nm{min-width:0;font-weight:700;font-size:17px;line-height:1.4}
+.cnt .ex{grid-column:1 / -1;font-size:16px;color:var(--gray);line-height:1.45}
+.cnt .ctl{display:flex;align-items:center;gap:2px}
+.cnt .val{min-width:56px;text-align:center;font-size:24px;font-weight:700;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
+.cnt .val small{font-size:16px;color:var(--gray);font-weight:700;margin-left:1px}
+.caf-total{margin-top:4px;padding:12px 14px;border-radius:12px;background:var(--pale);font-size:16px;font-weight:700}
+.caf-total b{font-size:22px;color:var(--navy);white-space:nowrap}
+.caf-total .small{font-weight:500;margin-top:4px}
+
+/* きょう：食べたもの（押して選ぶ。選んだものには ✓ が付く） */
+.picks{display:grid;gap:8px}
+.picks button{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:var(--tap);padding:10px 12px;border:2px solid var(--line);
+  border-radius:12px;background:var(--bg);text-align:left;line-height:1.45;color:var(--ink)}
+.picks button::before{content:"";flex:none;width:26px;height:26px;border:2px solid var(--gray);border-radius:7px;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;line-height:1;color:#fff}
+.picks button[aria-pressed="true"]{border-color:var(--navy);background:var(--pale)}
+.picks button[aria-pressed="true"]::before{content:"✓";border-color:var(--navy);background:var(--navy)}
+.picks .txt{flex:1;min-width:0}
+.picks .nm{display:block;font-weight:700;font-size:17px}
+.picks .ex{display:block;font-size:16px;color:var(--gray);font-weight:500}
+.tips{margin-top:8px}
+
+/* ふりかえり */
+.cmp{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:var(--bg)}
+.cmp h4{margin:0 0 4px;font-size:18px}
+.cmp .ln{font-size:16px;line-height:1.5;margin-top:8px}
+.cmp .ln b{font-size:19px;color:var(--navy);white-space:nowrap}
+.cmp .sub{font-size:16px;color:var(--gray);margin-top:8px}
+/* 横棒：地は白、まわりに灰色の線。シアンの棒は、どこまで伸びているかが見えるよう、紺の線でふちどる */
+svg.bar{display:block;width:100%;height:16px;margin-top:4px;border:1px solid var(--gray);border-radius:4px;background:var(--bg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+svg.bar .bg{fill:var(--bg)}
+svg.bar .a{fill:var(--navy)}
+svg.bar .b{fill:var(--cyan);stroke:var(--navy);stroke-width:1.5;vector-effect:non-scaling-stroke}
+
+/* 読みもの */
+.ev{display:inline-block;margin-top:8px;padding:4px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:16px;font-weight:700}
+.src{font-size:14px;color:var(--gray);line-height:1.6;margin-top:12px}
+ul.plain.src{margin-top:0}
+ol.steps li strong{display:block;line-height:1.5;padding-top:3px}
+
+/* 医師に見せる */
+table.tbl.doc{min-width:740px;font-size:15px;line-height:1.5}
+.tbl.doc .c1{width:11%}.tbl.doc .c2{width:15%}.tbl.doc .c3{width:13%}.tbl.doc .c4{width:26%}.tbl.doc .c5{width:9%}.tbl.doc .c6{width:6%}.tbl.doc .c7{width:20%}
+.tbl.doc td.none{color:var(--gray)}
+table.tbl.rev{font-size:15px;line-height:1.5}
+.tbl.rev thead th{white-space:normal}
+/* 幅のせまい画面では、「ふりかえりの数」の表を、項目ごとに縦に積んで出す（見出しが細かく折り返さないように） */
+@media screen and (max-width:560px){
+  table.tbl.rev,.tbl.rev tbody,.tbl.rev tr,.tbl.rev td{display:block}
+  .tbl.rev thead{display:none}
+  .tbl.rev tr{padding:8px 10px;border-bottom:1px solid var(--line)}
+  .tbl.rev tr:last-child{border-bottom:0}
+  .tbl.rev td{border:0;padding:0}
+  .tbl.rev td:first-child{font-weight:700;color:var(--navy)}
+  .tbl.rev td[data-label]::before{content:attr(data-label) "：";color:var(--gray)}
+}
+.pager .cur:focus{outline:none}
+.legend{margin-top:8px}
+.doc-review{margin-top:14px}
+
+/* 設定 */
+.mine{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.foot-notes .urgent{color:var(--red);font-weight:700}
+
+/* 印刷（医師に見せる画面を、A4縦1枚に） */
+@media print{
+  .view[data-view="doctor"] .stats.six{grid-template-columns:repeat(6,1fr);margin-bottom:3mm}
+  .view[data-view="doctor"] .card{margin:3mm 0 0}
+  .view[data-view="doctor"] .card>h3{font-size:10pt;margin:0 0 1mm;color:#2E449A}
+  .view[data-view="doctor"] .stat{padding:1mm 1.5mm}
+  .view[data-view="doctor"] .stat .v{font-size:12pt}
+  table.tbl.doc{min-width:0;width:100%;table-layout:fixed;font-size:7pt;line-height:1.25}
+  table.tbl.rev{font-size:7pt;line-height:1.25}
+  .tbl.doc th,.tbl.doc td,.tbl.rev th,.tbl.rev td{padding:.5mm 1mm}
+  .tbl.doc thead th{white-space:normal}
+  .tbl.doc .c1{width:10%}.tbl.doc .c2{width:16%}.tbl.doc .c3{width:12%}.tbl.doc .c4{width:27%}.tbl.doc .c5{width:8%}.tbl.doc .c6{width:5%}.tbl.doc .c7{width:22%}
+  .tbl.doc tr{break-inside:avoid}
+  /* 印刷では、「飲んだもの・食べたもの」と「メモ」は2行まで（長い月でも、表が1枚に収まりやすいように） */
+  .tbl.doc .clip2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .legend,.doc-review .small,.print-foot{font-size:7pt;line-height:1.35;color:#333}
+  .legend{margin-top:1.5mm}
+  .doc-review .method{margin-top:1mm}
+  .print-foot{margin-top:2mm}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header"><p class="clinic" id="clinic-name">福岡天神頭痛と肺のクリニック</p><h1 id="app-name">片頭痛ごはんノート</h1></header>
+  <main class="app-main">
+    <noscript><p class="note warn">このページを使うには、ブラウザの設定で JavaScript を有効にしてください。</p></noscript>
+    <section class="view" data-view="today" aria-label="きょうの記録">
+      <div id="v-today"></div>
+      <div class="foot-notes"></div>
+    </section>
+    <section class="view" data-view="review">
+      <h2 class="view-title">ふりかえり</h2>
+      <div id="v-review"></div>
+      <div class="foot-notes"></div>
+    </section>
+    <section class="view" data-view="guide">
+      <h2 class="view-title">読みもの（食事と片頭痛）</h2>
+      <div id="v-guide"></div>
+      <div class="foot-notes"></div>
+    </section>
+    <section class="view" data-view="doctor">
+      <h2 class="view-title no-print">医師に見せる</h2>
+      <div id="v-doctor"></div>
+      <div class="foot-notes no-print"></div>
+    </section>
+    <section class="view" data-view="settings">
+      <h2 class="view-title">設定</h2>
+      <div id="v-settings"></div>
+      <div class="foot-notes"></div>
+    </section>
+  </main>
+  <nav class="tabbar" aria-label="画面の切り替え"><div class="tabbar-inner">
+    <button type="button" data-view="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>きょう</span></button>
+    <button type="button" data-view="review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 20v-7M12 20V5M18 20v-10"/></svg><span>ふりかえり</span></button>
+    <button type="button" data-view="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg><span>読みもの</span></button>
+    <button type="button" data-view="doctor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span>見せる</span></button>
+    <button type="button" data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>設定</span></button>
+  </div></nav>
+</div>
+<script>
+/* ===== CONFIG:BEGIN （院長が直すところ） ===== */
+/* ------------------------------------------------------------------
+   ここに書いてある文字を直すと、画面の文字が変わります。
+   ・直すのは ' と ' の間の文字だけです（ ' や , や { } は消さないでください）。
+   ・{n} や {date}のような { } つきの印は、数字や日付に置きかわる場所です。そのまま残してください。
+   ・「要医師確認」と書いたまとまりは、公開前に院長が文面を確認するところです。
+   ------------------------------------------------------------------ */
+var CONFIG = {
+
+  /* ========== 1. 名前（クリニック名・アプリ名・タブの文字） ========== */
+  appId: 'migraine-food',                     // 保存に使う名前。変えると今までの記録が見えなくなるので、変えないでください
+  clinicName: '福岡天神頭痛と肺のクリニック',   // 画面のいちばん上と、印刷物に出るクリニック名
+  appName: '片頭痛ごはんノート',               // アプリ名
+  shortName: 'ごはんノート',                   // 短い名前（iPhoneでホーム画面に追加するときの名前。Androidの名前は manifest.webmanifest の short_name です）
+  exportName: 'gohan-note',                   // 書き出すファイルの名前の先頭（半角の英数字）
+  tabs: { today: 'きょう', review: 'ふりかえり', guide: '読みもの', doctor: '見せる', settings: '設定' }, // 下のタブの文字（5文字まで。長いと折り返します）
+  viewTitles: { review: 'ふりかえり', guide: '読みもの（食事と片頭痛）', doctor: '医師に見せる', settings: '設定' },   // 各画面の見出し
+
+  /* ========== 2. 入力できる長さ・数の上限（医療の内容ではありません） ========== */
+  limits: {
+    countMax: 30,          // 飲みものの数の上限（1日あたり）
+    otherChars: 60,        // 「その他」に書ける文字数
+    memoChars: 200,        // 「メモ」に書ける文字数
+    customFoods: 10,       // 自分で足せる項目の数
+    customNameChars: 20,   // 自分で足す項目の名前の文字数
+    tableMemoChars: 30,    // 「医師に見せる」の表に出すメモの文字数（長いメモは途中まで）
+    backToTodayMinutes: 30 // 前の日を開いたまま、この分数より長くアプリを離れたら、次に開いたとき「きょう」に戻す（保存していない入力があるときは戻しません）
+  },
+
+  /* ========== 3. 画面の文字（ボタンや案内。医療の内容ではないもの） ========== */
+  ui: {
+    privacyLine: '記録はこのスマホの中だけに保存されます。',
+
+    /* --- 「きょう」の画面 --- */
+    todayBadge: 'きょう',
+    prevDay: '前の日へ',
+    nextDay: '次の日へ',
+    backToToday: 'きょうに戻る',
+    pickDate: 'ほかの日を選ぶ',
+    futureDate: 'これから先の日付は記録できません。きょうまでの日付を選んでください。',
+    tooOldDate: '{date} より前の日付は記録できません。',
+    notToday: 'きょうではなく、{date}の記録を開いています。',
+    backedToToday: 'きょう（{date}）の画面に戻しました。',
+    dayChangedMoved: '日付が変わったので、きょう（{date}）の画面にしました。',
+    dayChangedStay: '日付が変わりました。いまの入力は、{date}の記録として保存されます。',
+    statusNew: 'この日は、まだ記録していません。',
+    statusSaved: 'この日は記録ずみです。直して「保存する」を押すと、書きかわります。',
+    statusDirty: 'まだ保存していません。「保存する」を押してください。',
+    statusDirtyShort: 'まだ保存していません。',
+    statusSavedShort: '✓ 保存ずみです。',
+    optional: '書かなくてもかまいません',
+    headacheTitle: '頭痛',
+    headacheLead: '頭痛がなかった日も「なし」を押してください。くらべるために大切です。',
+    onsetLabel: '始まったのは（わかれば）',
+    mealsTitle: '食事',
+    mealsLead: '「遅かった」は、いつもより遅い時間に食べたときに押します。',
+    drinksTitle: '飲みもの',
+    drinksLead: '飲んだ数を「＋」で数えます。飲まなかったものは、そのままで大丈夫です。',
+    minus: '{name}を1つ減らす',
+    plus: '{name}を1つ増やす',
+    foodsTitle: '食べたもの',
+    foodsLead: '当てはまるものを押してください（いくつでも）。食べなかったものは、そのままで大丈夫です。',
+    otherLabel: 'その他（気になったものを自由に）',
+    otherPlaceholder: '例：キムチ鍋、赤ワイン',
+    cravingTitle: '食べたくなったもの',
+    factorsTitle: 'ほかに重なったこと',
+    memoTitle: 'メモ',
+    memoPlaceholder: '例：昼ごはんが遅くなった',
+    save: '保存する',
+    saved: '保存しました。',
+    savedNoHeadache: '保存しました。頭痛の欄は空のままです（なかった日は「なし」を押すと、ふりかえりに入ります）。',
+    emptySave: 'まだ何も入っていません。頭痛の「なし」など、当てはまるものを押してから保存してください。',
+    emptySaveExisting: '入力が空になっています。この日の記録を消したいときは、下の「この日の記録を消す」を押してください。',
+    revert: '入力を元に戻す',
+    revertTitle: '入力を元に戻しますか？',
+    revertBody: '{date}の、保存していない入力が消えます。',
+    revertOk: '元に戻す',
+    reverted: '入力を元に戻しました。',
+    del: 'この日の記録を消す',
+    delTitle: 'この日の記録を消しますか？',
+    delBody: '{date}の記録を消します。消した記録は元に戻せません。',
+    delOk: '消す',
+    cancel: 'やめる',
+    deleted: '記録を消しました。',
+    moveTitle: '入力を保存しますか？',
+    moveBody: '{date}の入力が、まだ保存されていません。保存してから、選んだ日に移りますか？',
+    moveOk: '保存する',            // 保存して、選んだ日に移る（ボタンの文字は4文字まで。長いと折り返します）
+    moveCancel: '移らない',
+    moveDiscard: '保存しないで移る',
+    moveDiscardNote: '「保存しないで移る」を押すと、この入力は消えます。',
+    moveDiscarded: '入力は保存しませんでした。',
+    unsavedToast: '「きょう」の入力は、まだ保存されていません。',
+    tipsTitle: '選んだものの ひとこと',
+    tipsLead: '気になるものを押すと、説明が開きます。',
+    more: 'くわしく読む',
+    backupTitle: '記録をファイルに保存しませんか',
+    backupBody: '機種変更や、ブラウザのデータを消したときに備えて、月に1回ほど書き出しておくと安心です。',
+    backupDo: '書き出す',
+    backupLater: 'あとで',
+
+    /* --- 「ふりかえり」の画面 --- */
+    rangeLabel: '見る期間',
+    statRecorded: '頭痛を記録した日',
+    statHeadache: '頭痛のあった日',
+    evaluable: 'このうち、次の日も続けて記録があり、くらべられる日：{n}日',
+    unitDays: '日',
+    reviewEmptyTitle: 'まだ記録がありません',
+    reviewEmptyBody: '「きょう」の画面で、今日の分を記録してみましょう。頭痛のない日も記録すると、あとでくらべられます。',
+    goToday: '「きょう」の画面へ',
+    needDaysTitle: 'あと{n}日記録すると見られます',
+    needDaysBody: '頭痛の欄を記録した日が{min}日になると、食べたもの・飲んだものと頭痛の重なりを、ここに出します。いまは{have}日です。',
+    progressLabel: '{min}日のうち{have}日まで記録しました',
+    topTitle: '重なりが多めだった項目',
+    topNone: 'この期間では、重なりが多めの項目は見当たりませんでした。',   // くらべられた項目が1つ以上あって、「多め」が0のときに出ます
+    noCompareTitle: 'まだ、くらべられる項目がありません',
+    noCompareBody: '「とった日」と「とらなかった日」が、それぞれ{min}日以上そろった項目から、ここに出てきます。次の日も続けて記録すると、くらべられる日がふえます。',
+    othersTitle: 'そのほかの項目（{n}）',
+    pendingTitle: 'まだ日数が足りない項目（{n}）',
+    pendingLead: '「とった日」と「とらなかった日」が、それぞれ{min}日以上になると出てきます。',
+    needExposed: '「{yes}」が あと{n}日',
+    needUnexposed: '「{no}」が あと{n}日',
+    daily: '毎日のようにとっているため、くらべられません（「{no}」が あと{n}日）。',
+    hitPhrase1: 'その日か次の日に頭痛が始まった',          // 数え方が「その日か次の日」のとき（ふつうはこれ）
+    hitPhrase0: 'その日に頭痛が始まった',                  // 数え方を「その日だけ」に変えたとき
+    hitPhraseN: 'その日から{n}日後までに頭痛が始まった',    // 数え方を2日以上に変えたとき
+    barLabel: '{n}日のうち{hit}日',
+    overlap: 'このうち、ほかのこと（寝不足・生理など）も重なっていた日：{n}日',
+    periodText: '{from} 〜 {to}',
+
+    /* --- 「読みもの」の画面 --- */
+    guideLead: '食事と片頭痛について、今わかっていることをまとめました。',
+    basicsTitle: '食事で気をつけたいこと',
+    basisLabel: 'わけ',
+    cardsTitle: '食べもの・飲みものごとのメモ',
+    cardsLead: '気になるものを押すと、説明が開きます。',
+    examplesLabel: 'たとえば',
+    saidLabel: '言われていること',
+    knownLabel: '研究でわかっていること',
+    youLabel: 'あなたの場合は',
+    sourceLabel: '出典',
+    sourcesTitle: '出典（参考にした資料）',
+
+    /* --- 「医師に見せる」の画面 --- */
+    doctorLead: '月を選ぶと、1か月分の表とまとめが出ます。診察のときに、この画面を見せるか、印刷してお持ちください。',
+    prevMonth: '前の月へ',
+    nextMonth: '次の月へ',
+    print: '印刷する（A4）',
+    printHint: '印刷の画面で「PDFに保存」を選ぶと、ファイルにもできます。記録の多い月は、2枚になることがあります。',
+    tableScroll: '表は、横に動かして見られます。',
+    printName: '氏名',
+    printCard: '診察券番号',
+    monthEmpty: 'この月の記録はありません。「きょう」の画面で記録すると、ここに1か月分の表が出ます。',
+    docStats: { recorded: '記録した日', headache: '頭痛のあった日', strong: 'うち強い頭痛', skipped: '食事を抜いた日', alcohol: 'お酒を飲んだ日', caffeine: 'カフェイン（1日平均）' },
+    docCols: { date: '日付', headache: '頭痛', meals: '食事', items: '飲んだもの・食べたもの', caffeine: 'カフェイン', water: '水分', memo: 'メモ・重なったこと' },
+    docLegend: '頭痛：{headache}　／　食事：{meals}　／　カフェインはおおよその量（mg）、水分はコップの数。',
+    mealBlank: '・',
+    mealBlankLabel: '未記入',
+    noRecord: '記録なし',
+    onsetFrom: '{label}から',
+    cravingShort: '甘いものが食べたくなった',
+    docReviewTitle: 'ふりかえりの数（{to} までの{days}日間）',
+    docReviewNone: '日数が足りないため、まだ出せません。',
+    docReviewCols: { name: '項目', exposed: 'とった日 → 頭痛が始まった日', unexposed: 'とらなかった日 → 頭痛が始まった日' },
+    docReviewCell: '{n}日 → {hit}日',
+    docReviewRows: 6,      // 表に出す項目の数（多いと印刷が2枚になります）
+    docReviewDays: 90,     // 何日間の記録で数えるか
+
+    /* --- 「設定」の画面 --- */
+    howtoTitle: '使い方',
+    howto: [
+      '1日の終わりに「きょう」を開きます。',
+      '頭痛・食事・飲みもの・食べたものを、押して選びます。頭痛がなかった日も「なし」を押してください。',
+      '「保存する」を押します。前の日の分も、日付を切りかえて記録・修正できます。',
+      '頭痛の欄を30日ほど記録すると、「ふりかえり」で重なりが見られます。',
+      '受診のときは「見せる」の画面を医師に見せるか、印刷してお持ちください。'
+    ],
+    itemsTitle: '記録する項目を選ぶ',
+    itemsLead: '使わない項目は、オフにすると「きょう」の画面に出なくなります（前の記録は消えません）。',
+    itemsDrinks: '飲みもの',
+    itemsFoods: '食べたもの',
+    customTitle: '自分の項目を足す',
+    customLead: '気になる食べものを、名前だけで足せます（{max}個まで）。',
+    customLabel: '足したい食べものの名前',
+    customPlaceholder: '例：赤ワイン',
+    customAdd: '足す',
+    customAdded: '「{name}」を足しました。',
+    customErrEmpty: '名前を入れてから「足す」を押してください。',
+    customErrDup: '同じ名前の項目が、すでにあります。',
+    customErrMax: '自分の項目は{max}個までです。使わない項目を消すと、新しく足せます。',
+    customMine: '自分で足した項目',
+    customDel: '消す',
+    customDelTitle: '「{name}」を消しますか？',
+    customDelBody: 'この項目と、前の記録に付けたこの項目の印が消えます。元に戻せません。（残しておきたいときは、上の「記録する項目を選ぶ」でオフにしてください。）',
+    homeTitle: 'ホーム画面に追加する',
+    dataTitle: '記録の書き出し・読み込み',
+    dataLead: '記録はこのスマホの中だけにあります。機種変更の前や、ブラウザのデータを消す前に、ファイルに書き出してください。',
+    exportBtn: '記録を書き出す',
+    exported: '書き出しました。',
+    importBtn: '書き出したファイルを読み込む',
+    importTitle: 'このファイルを読み込みますか？',
+    importBody: 'ファイルには{n}日分の記録が入っています。読み込むと、いまの記録（{have}日分）と、自分で足した項目は、ファイルの中身に置きかわります。',
+    importOk: '読み込む',
+    imported: '読み込みました（{n}日分）。',
+    importErrTitle: '読み込めませんでした',
+    importErrFormat: 'このファイルは読み込めません（形式が違います）。',
+    importErrNoDays: 'このファイルには、このアプリの記録が入っていません。',
+    importErrUnreadable: 'このファイルの記録を読み取れませんでした。',
+    importErrHint: 'このアプリの「記録を書き出す」で作ったファイル（名前が {name}_ で始まり、.json で終わるもの）を選んでください。',
+    csvBtn: '表計算用に書き出す（CSV）',
+    csvNone: 'まだ記録がありません。',
+    wipeTitle: 'すべての記録を消す',
+    wipeLead: 'このアプリの記録と、自分で足した項目を、すべて消します。',
+    wipeBtn: 'すべての記録を消す',
+    wipeConfirmTitle: 'すべての記録を消しますか？',
+    wipeConfirmBody: '{n}日分の記録と、自分で足した項目が消えます。消した記録は元に戻せません。先に「記録を書き出す」でファイルに保存しておくと安心です。',
+    wipeOk: 'すべて消す',
+    wiped: 'すべての記録を消しました。',
+    demoNote: '見本の表示中です。ここでの操作は保存されません。',
+    aboutTitle: 'このアプリについて',
+    about: [                                    // {clinic} は、上の clinicName（クリニック名）に置きかわります
+      'このアプリは、{clinic}が、患者さん向けに作った記録用のページです。',
+      '記録は、お使いのスマホ（ブラウザ）の中だけに保存されます。クリニックを含め、どこにも送信されません。',
+      '氏名や診察券番号など、個人がわかる情報は保存しません。印刷したものには、手書きの欄があります。'
+    ],
+    csv: { date: '日付', wd: '曜日', headache: '頭痛', onset: '始まり', caffeine: 'カフェイン（おおよそmg）', foods: '食べたもの', other: 'その他', craving: '甘いものが食べたくなった', factors: 'ほかに重なったこと', memo: 'メモ', yes: 'はい',
+      sep: '、' }   // sep は、1つのマスに「食べたもの」「重なったこと」をいくつか入れるときの区切りの文字（項目の名前に入っていない文字にします）
+  },
+
+  /* ==================================================================
+     ここから下は【要医師確認】です。
+     医療的な説明・目安・注意書きが入っています。公開前に院長が文面を確認してください。
+     根拠は「頭痛の診療ガイドライン2021」と、調査メモ（_調査/02_片頭痛と食事.md）の確定版です。
+     ================================================================== */
+
+  /* ---------- 要医師確認 4. 注意書き（各画面のいちばん下に出ます） ---------- */
+  notes: {
+    disclaimer: 'このページは記録用です。診断や治療の判断はできません。',
+    restrict: '食べものを自分の判断で大きく減らすと、栄養がかたよることがあります。気になることは主治医にご相談ください。',
+    special: 'お子さん、妊娠中・授乳中の方、持病のある方は、食事を変える前に主治医にご相談ください。',
+    medicine: '処方された薬は、自分の判断でやめないでください。',
+    // 下の2つは、「読みもの」の画面と、カフェインのカードの中に出ます。
+    // そのほか、caffeineEnergy は「きょう」でエナジー・栄養ドリンクを数えた日の ひとこと に、
+    // caffeineMedicine は「カフェイン入りの頭痛薬を飲んだ」を押した日の ひとこと にも出ます。
+    caffeineTitle: 'カフェインについてのご注意',
+    caffeineEnergy: 'エナジードリンクなどカフェインの多い飲みものは、お子さん、妊娠中・授乳中の方、カフェインに敏感な方は控えるよう、国（厚生労働省）が案内しています。',
+    caffeineMedicine: 'カフェイン入りの薬は、コーヒーやお茶と一緒に飲まないでください。',
+    urgent: '突然の激しい頭痛、いつもと違う頭痛、手足のしびれやまひ、ろれつが回らない、熱を伴う頭痛などがあるときは、すぐに医療機関を受診してください。'
+  },
+
+  /* ---------- 要医師確認 5. 頭痛の強さ・始まった時間帯 ---------- */
+  headache: {
+    // v は保存する数字（変えないでください）。mark は表に出す記号。desc は強さの目安の説明。
+    levels: [
+      { v: 0, label: 'なし', mark: '－', desc: '' },
+      { v: 1, label: '軽い', mark: '＋', desc: '仕事や家事はふつうにできる' },
+      { v: 2, label: '中くらい', mark: '＋＋', desc: '仕事や家事に差しつかえる' },
+      { v: 3, label: '強い', mark: '＋＋＋', desc: '寝込む、仕事や家事ができない' }
+    ],
+    onset: [
+      { id: 'morning', label: '朝' },
+      { id: 'noon', label: '昼' },
+      { id: 'evening', label: '夕方' },
+      { id: 'night', label: '夜' },
+      { id: 'sleep', label: '寝ている間' }
+    ]
+  },
+
+  /* ---------- 要医師確認 6. 食事（朝・昼・夕） ---------- */
+  meals: {
+    list: [
+      { id: 'b', label: '朝食', short: '朝' },
+      { id: 'l', label: '昼食', short: '昼' },
+      { id: 'd', label: '夕食', short: '夕' }
+    ],
+    // mark は「医師に見せる」の表に出す記号
+    states: [
+      { id: 'ate', label: '食べた', mark: '○' },
+      { id: 'skipped', label: '抜いた', mark: '×' },
+      { id: 'late', label: '遅かった', mark: '△' }
+    ]
+  },
+
+  /* ---------- 要医師確認 7. 飲みもの と カフェインの量 ----------
+     caffeineMg は「1杯（1本）あたりのカフェインのおおよその量（mg）」です。
+     もとの数字（確認ずみ）：食品安全委員会ファクトシート「食品中のカフェイン」、厚生労働省「食品に含まれるカフェインの過剰摂取についてQ&A」
+       コーヒー 100mLあたり60mg ／ せん茶・ほうじ茶・ウーロン茶 100mLあたり20mg ／ 紅茶 100mLあたり30mg
+       玉露 100mLあたり160mg ／ 抹茶 1杯（1.5g）48mg ／ エナジードリンクなど 1本あたり36〜150mg ／ コーラ 1缶（355mL）36〜46mg
+     「1杯＝何mL」とした換算は、このアプリでの計算です（出典の数字そのものではありません）。
+       ・お茶は、せん茶・ウーロン茶の値（150mLで約30mg）で数えています。紅茶は150mLで約45mgです。
+       ・エナジードリンク・栄養ドリンクは製品による差が大きいので、幅の中ほどの約90mgで数えています（例：リポビタンDは1本50mg）。
+       ・コーラは国内の製品の値を確認できていません（カナダ保健省の値で数えています）。
+     name は画面に出る名前（「＋」「−」のボタンの横に出るので、短めに）。cup は「1杯」の目安の説明。
+     defaultOn:false の項目は、はじめは画面に出ません（「設定」で出せます）。
+     review:true の項目は、「ふりかえり」で「飲んだ日／飲まなかった日」をくらべます。
+     showTip:true の項目は、その日に数を入れると、「きょう」の画面の下に ひとこと（card の説明カードの tip）が出ます。
+     tipNote があれば、その ひとこと の先頭に、注意書き（上の notes の、その名前の文）も出します。 */
+  drinks: [
+    { id: 'coffee', name: 'コーヒー', short: 'コーヒー', unit: '杯', cup: 'コーヒーカップ1杯（約150mL）', caffeineMg: 90, card: 'caffeine', defaultOn: true, review: false },
+    { id: 'tea', name: 'お茶', short: 'お茶', unit: '杯', cup: '緑茶・紅茶・ウーロン茶。湯のみ・カップ1杯（約150mL）', caffeineMg: 30, card: 'caffeine', defaultOn: true, review: false },
+    { id: 'gyokuro', name: '玉露', short: '玉露', unit: '杯', cup: '小さな湯のみ1杯（約60mL）', caffeineMg: 96, card: 'caffeine', defaultOn: false, review: false },
+    { id: 'matcha', name: '抹茶', short: '抹茶', unit: '杯', cup: '1杯（抹茶 約1.5g）', caffeineMg: 48, card: 'caffeine', defaultOn: false, review: false },
+    { id: 'energy', name: 'エナジー・栄養ドリンク', short: 'エナジー等', unit: '本', cup: 'エナジードリンク、栄養ドリンク。1本', caffeineMg: 90, card: 'caffeine', defaultOn: true, review: true, showTip: true, tipNote: 'caffeineEnergy' },
+    { id: 'cola', name: 'コーラ', short: 'コーラ', unit: '本', cup: '缶1本（約350mL）', caffeineMg: 40, card: 'caffeine', defaultOn: true, review: false },
+    { id: 'alcohol', name: 'お酒', short: 'お酒', unit: '杯', cup: 'コップ・グラス1杯、缶1本を「1杯」と数えます', caffeineMg: 0, card: 'alcohol', defaultOn: true, review: true, showTip: true },
+    { id: 'water', name: '水・麦茶など', short: '水', unit: '杯', cup: 'コップ1杯（約200mL）', caffeineMg: 0, card: 'water', defaultOn: true, review: false }
+  ],
+  waterId: 'water',       // 「水分」として数える飲みものの id
+  alcoholId: 'alcohol',   // 「お酒」として数える飲みものの id
+  caffeine: {
+    roundTo: 10,          // カフェインの量は、この単位に丸めて出します（10mg単位）
+    noteLevel: 200,       // 「1日200mg以上を毎日続けるなら注意」という日本のガイドラインの目安。きょうの画面では、この数字を超えても色や警告は出しません
+    totalLabel: 'カフェインのおおよその量',
+    totalText: '約 {mg} mg',
+    totalHint: '飲みものの数から計算した、おおよその目安です。紅茶は緑茶より多めで、エナジードリンク・栄養ドリンクは製品によって大きく違います。薬に入っているカフェインは、入っていません。',
+    cupHint: '「1杯」の目安は、それぞれの下に書いてあります。大きなマグカップは、多めに数えてください。コーヒーやお茶の500mLのペットボトルは、3杯ほどです。'
+  },
+
+  /* ---------- 要医師確認 8. 食べたもの（押して選ぶ項目）と、その説明カード ----------
+     1つの項目の形：
+       id        … 保存に使う名前（変えないでください）
+       name      … 画面に出る名前      short … 表に出す短い名前      examples … 具体例
+       said      … 言われていること     known … 研究でわかっていること
+       evidence  … 根拠の強さ（'strong' 強い／'mid' 中くらい／'weak' 弱い／'unclear' はっきりしない）
+       evidenceText … 根拠の強さに、説明を足したいときの文字（なければ空）
+       you       … 「あなたの場合は」の一言      tip … 「きょう」の画面に出す ひとこと
+       reviewNote … 「ふりかえり」でこの項目に添える一言（なければ空）
+       sources   … 出典（下の sources の名前）
+       defaultOn … true なら、はじめから「きょう」の画面に出す。false なら「設定」で出せる
+       showCard  … true なら「読みもの」に説明カードを出す。false なら、カードも、「きょう」の ひとこと（tip）も出さない */
+  foods: [
+    { id: 'chocolate', name: 'チョコレート・ココア', short: 'チョコ', examples: '板チョコ、チョコ菓子、ココア など',
+      said: '片頭痛のきっかけになる、と言われてきました。',
+      known: '本物と見分けのつかない偽物を使ってくらべた試験では、チョコレートのほうが頭痛が起きやすい、という結果は出ていません。片頭痛の前ぶれで甘いものが食べたくなり、それを「食べたから起きた」と感じていることがある、と考えられています。',
+      evidence: 'weak', evidenceText: '',
+      you: 'やめる前に、記録で確かめましょう。',
+      tip: '片頭痛の前ぶれで、甘いものが食べたくなることもあります。やめる前に、記録で確かめましょう。',
+      reviewNote: '片頭痛の前ぶれで食べたくなっていることもあります（食べたから起きた、とは限りません）。',
+      sources: ['marcus1997', 'nowaczewska2020', 'lisicki2021'], defaultOn: true, showCard: true },
+    { id: 'cheese', name: 'チーズ（熟成したもの）', short: 'チーズ', examples: 'パルメザン、チェダー、ブルーチーズ、カマンベール など',
+      said: 'チーズに含まれる「チラミン」という成分がきっかけになる、と言われてきました。',
+      known: 'チラミンを口からとって確かめた試験では、裏づけられていません。',
+      evidence: 'weak', evidenceText: '',
+      you: '気になる方は、記録で確かめましょう。',
+      tip: '試験では、はっきりした関係は確かめられていません。気になる方は、記録で確かめましょう。',
+      reviewNote: '',
+      sources: ['jansen2003'], defaultOn: true, showCard: true },
+    { id: 'meat', name: 'ハム・ソーセージ・ベーコン', short: '加工肉', examples: 'サラミ、ウインナー なども',
+      said: '色をよくするための添加物（亜硝酸塩）がきっかけになる、と言われてきました。',
+      known: '根拠は、古い報告が中心です。',
+      evidence: 'weak', evidenceText: '',
+      you: '気になる方は、記録で確かめましょう。',
+      tip: '根拠は古い報告が中心です。気になる方は、記録で確かめましょう。',
+      reviewNote: '',
+      sources: ['henderson1972', 'ichd3'], defaultOn: true, showCard: true },
+    { id: 'citrus', name: '柑橘類（かんきつ類）', short: '柑橘', examples: 'みかん、オレンジ、グレープフルーツ、レモン など',
+      said: 'きっかけに挙げる人がいます。',
+      known: 'このアプリを作るときに調べた範囲では、確かめた試験は見つかりませんでした。全員がさける理由は、今のところありません。',
+      evidence: 'unclear', evidenceText: '',
+      you: '気になる方は、記録で確かめましょう。',
+      tip: '調べた範囲では、確かめた試験は見つかりませんでした。気になる方は、記録で確かめましょう。',
+      reviewNote: '',
+      sources: ['vitali2024', 'lisicki2021'], defaultOn: true, showCard: true },
+    { id: 'nuts', name: 'ナッツ', short: 'ナッツ', examples: 'ピーナッツ、アーモンド、くるみ など',
+      // ナッツは、調査メモで「要確認」のままで、出典がありません。そのため、説明カードと ひとこと は、はじめは出していません（記録の項目は出ます）。
+      // 院長が文面を確認して出すときは、showCard を true にしてください。
+      said: 'きっかけに挙げる人がいます。',
+      known: 'このアプリを作るときに調べた範囲では、確かめた試験は見つかりませんでした。全員がさける理由は、今のところありません。',
+      evidence: 'unclear', evidenceText: '',
+      you: '気になる方は、記録で確かめましょう。',
+      tip: '調べた範囲では、確かめた試験は見つかりませんでした。気になる方は、記録で確かめましょう。',
+      reviewNote: '',
+      sources: [], defaultOn: true, showCard: false },
+    { id: 'cold', name: '冷たいもの', short: '冷たいもの', examples: 'アイス、かき氷、冷たい飲みものの一気飲み など',
+      said: '食べた直後に、おでこやこめかみが痛むことがあります。片頭痛のある人に多い、と言われています。',
+      known: 'かき氷のようなものを急いで食べると、特に起きやすいとされています（ゆっくりでも起きることはあります）。冷たいものがなくなって10分以内におさまる頭痛として、国際的な頭痛の分類にのっています。片頭痛の発作とは別の頭痛です。',
+      evidence: 'strong', evidenceText: '強い（片頭痛の発作とは別の、すぐおさまる頭痛として）',
+      you: '起きやすいかどうか、記録で確かめましょう。',
+      tip: '急いで食べると、特に起きやすいと言われています（ゆっくりでも起きることはあります）。',
+      reviewNote: '冷たいものを食べた直後の、すぐおさまる頭痛は、片頭痛の発作とは別の頭痛です。',
+      sources: ['ichd3', 'selekler2004'], defaultOn: true, showCard: true },
+    { id: 'msg', name: 'うま味調味料の多そうな食事', short: 'うま味調味料', examples: 'カップめん、インスタント食品、スナック菓子、中華料理の外食 など',
+      said: '頭痛の原因になる、と言われてきました。',
+      known: '食事と一緒にとった試験では、ほとんど差が出ていません。食事なしで、たくさんの量を水に溶かして飲んだ試験では、頭痛が増えたものがあります（味でわかってしまうため、確かな試験とは言えません）。国際的な頭痛の分類の最新版（2018年）には、この項目はありません。',
+      evidence: 'unclear', evidenceText: '',
+      you: '気になる方は、記録で確かめましょう。',
+      tip: '研究の結果は分かれています。気になる方は、記録で確かめましょう。',
+      reviewNote: '',
+      sources: ['obayashi2016', 'martin2016', 'ichd3'], defaultOn: false, showCard: true },
+    { id: 'sweetener', name: '人工甘味料入りの飲みもの・食品', short: '人工甘味料', examples: 'ゼロカロリーの飲みもの、ガム など',
+      said: 'アスパルテームという甘味料で頭痛が起きた、という報告があります。',
+      known: '試験の結果は分かれています。',
+      evidence: 'unclear', evidenceText: '',
+      you: 'たくさんとる方で気になるときは、記録で確かめましょう。',
+      tip: '試験の結果は分かれています。気になる方は、記録で確かめましょう。',
+      reviewNote: '',
+      sources: ['schiffman1987', 'vandeneeden1994', 'martin2016'], defaultOn: false, showCard: true },
+    { id: 'salty', name: '塩辛いもの', short: '塩辛いもの', examples: '漬物、ラーメンの汁、干物 など',
+      said: '塩分を減らすと頭痛が減った、という試験があります（片頭痛の人の試験ではありません）。',
+      known: '塩分が多い人のほうが片頭痛が少ない、という逆向きの調査もあり、頭痛との関係はわかっていません。血圧のための減塩は、すすめられています。',
+      evidence: 'weak', evidenceText: '',
+      you: '気になる方は、記録で確かめましょう。',
+      tip: '頭痛との関係は、わかっていません。',
+      reviewNote: '',
+      sources: ['amer2014', 'pogoda2016'], defaultOn: false, showCard: false },
+    { id: 'fermented', name: '発酵食品・魚の加工品', short: '発酵食品など', examples: '納豆、キムチ、塩辛、干物、ツナ缶 など（みそ・しょうゆは数えません）',
+      said: '「ヒスタミン」という成分を、体の中で分解しにくい体質の人で頭痛が起きる、という説があります。',
+      known: '試験では裏づけられていません。',
+      evidence: 'weak', evidenceText: '',
+      you: '気になる方は、記録で確かめましょう。',
+      tip: '試験では裏づけられていません。気になる方は、記録で確かめましょう。',
+      reviewNote: '',
+      sources: ['jansen2003', 'izquierdo2019'], defaultOn: false, showCard: true }
+  ],
+
+  /* ---------- 要医師確認 9. 飲みもの・食べ方の説明カード（「読みもの」に出ます） ---------- */
+  topicCards: [
+    { id: 'alcohol', name: 'お酒', examples: 'ビール、ワイン、日本酒、焼酎、チューハイ など',
+      said: '飲んだあと数時間から次の日に、頭痛が起きやすい人がいます。赤ワインを挙げる人が多いです。',
+      known: '日記を使った研究では、たくさん飲んだ日の次の日に、頭痛が増えていました。一方で、少しの量で起きる人もいれば、毎回は起きない人もいます。',
+      evidence: 'mid', evidenceText: '',
+      you: '飲んだ日と数を記録して、自分の場合を確かめましょう。お酒の種類は、メモに書いておけます。',
+      tip: '少しの量で起きる人もいれば、毎回は起きない人もいます。飲んだ日と数を記録して、確かめましょう。',
+      sources: ['guideline2021', 'mostofsky2020', 'onderwater2019', 'ichd3'], showCard: true },
+    { id: 'caffeine', name: 'カフェイン', examples: 'コーヒー、お茶、エナジードリンク、栄養ドリンク、コーラ など',
+      said: 'とりすぎでも、急にやめても、頭痛が起きることがあります。',
+      known: '毎日とっている人が急にやめると、1日以内に頭痛が起きることがある、と国際的な頭痛の分類にのっています。ここでいう「毎日とっている」は、1日200mgをこえる量（コーヒーカップで2杯あまり）を、2週間より長く続けている場合です。いつも飲む時間より遅れたときに起きることもあります。日本のガイドラインには「1日200mg以上を毎日続けるなら注意」という目安があります（食事の上限として決められた数字ではありません）。200mgは、コーヒーカップで約2杯、マグカップなら1杯半ほどです。',
+      evidence: 'mid', evidenceText: '中くらい（急にやめたときの頭痛は 強い）',
+      you: '毎日の量を、なるべく同じにしましょう。減らすときは、少しずつ。市販の頭痛薬や栄養ドリンクにも、カフェインが入っているものがあります。',
+      tip: '毎日の量を、なるべく同じに。急に増やしたり、急にやめたりしないのがおすすめです。',
+      showCaffeineNotes: true,   // true なら、上の「カフェインについてのご注意」（notes の caffeineEnergy と caffeineMedicine）を、このカードの中にも出す
+      sources: ['guideline2021', 'ichd3', 'silverman1992', 'mostofsky2019', 'mittleman2024', 'fsc', 'mhlw'], showCard: true },
+    { id: 'skip', name: '食事を抜く・遅くなる', examples: '朝食を食べない、昼食がとれない、夕食が遅くなる など',
+      said: '空腹や、食事を抜くことは、片頭痛のきっかけとして日本のガイドラインに書かれています。',
+      known: '食事を抜くと頭痛が起きやすい人が多い、と言われています。',
+      evidence: 'mid', evidenceText: '中くらい（食事を抜くこと。食事の時間が不規則なことは 弱い）',
+      you: '3食を、なるべく決まった時間に。抜いた日・遅くなった日を記録して、確かめましょう。',
+      tip: '食事を抜くと、頭痛が起きやすい人が多いと言われています。',
+      sources: ['guideline2021', 'ichd3'], showCard: true },
+    { id: 'water', name: '水分', examples: '水、麦茶 など',
+      said: '脱水（体の水分が足りなくなること）は、片頭痛のきっかけとして日本のガイドラインに書かれています。',
+      known: '水を多めに飲んでもらった試験では、「楽になった」と感じる人が増えましたが、頭痛の日数は変わりませんでした。',
+      evidence: 'weak', evidenceText: '弱い〜中くらい',
+      you: 'こまめに飲みましょう。水分をひかえるように言われている方は、主治医の指示どおりにしてください。',
+      tip: 'こまめに飲みましょう。水分をひかえるように言われている方は、主治医の指示どおりに。',
+      sources: ['guideline2021', 'spigt2012'], showCard: true }
+  ],
+
+  /* ---------- 要医師確認 10. 「甘いものが無性に食べたくなった」と「ほかに重なったこと」 ---------- */
+  craving: {
+    label: '甘いものが無性に食べたくなった',
+    hint: '片頭痛の前ぶれで、甘いものなどが食べたくなることがあります。あった日は押しておくと、ふりかえりで並べて見られます。'
+  },
+  /* 「ほかに重なったこと」の選択肢。
+       label … 画面に出る名前      short … 「医師に見せる」の表に出す短い名前
+       overlap:false … 「ふりかえり」の「ほかのことも重なっていた日」に数えない（頭痛薬は、頭痛が起きたから飲むものなので、数えません）
+       hint … 選択肢の下に出す説明      tipNote … 押した日の ひとこと に出す注意書き（上の notes の、その名前の文）      card … 「くわしく読む」で開く説明カード
+     出したくない選択肢は、行を消さずに show: false を足してください（例：{ id: 'period', label: '生理', short: '生理', show: false }）。
+     行を消しても前の記録は残りますが、表には出なくなります。 */
+  factors: [
+    { id: 'sleep_short', label: '寝不足', short: '寝不足' },
+    { id: 'sleep_long', label: '寝すぎ', short: '寝すぎ' },
+    { id: 'stress', label: 'ストレス', short: 'ストレス' },
+    { id: 'period', label: '生理', short: '生理' },
+    { id: 'weather', label: '天気のくずれ', short: '天気' },
+    { id: 'otc_caffeine', label: 'カフェイン入りの頭痛薬を飲んだ', short: 'カフェイン入り頭痛薬', overlap: false,
+      hint: '「カフェイン入りの頭痛薬」は、箱や説明書の「成分」に「カフェイン」と書いてある薬です。市販の頭痛薬には、入っているものが多くあります。',
+      tipNote: 'caffeineMedicine', card: 'caffeine' }
+  ],
+
+  /* ---------- 要医師確認 11. 根拠の強さの出し方 ----------
+     「根拠の強さ」は、調査の担当が研究の報告から付けた目安を、このアプリで4つの段階に当てはめたものです（学会の格付けではありません）。
+     showEvidence を false にすると、すべてのカードから「根拠の強さ」が消えます。 */
+  showEvidence: true,
+  evidenceLabel: '根拠の強さ',
+  evidenceLevels: {
+    strong: { mark: '◎', label: '強い' },
+    mid: { mark: '○', label: '中くらい' },
+    weak: { mark: '△', label: '弱い' },
+    unclear: { mark: '？', label: 'はっきりしない' }
+  },
+  evidenceNote: '「根拠の強さ」は、このアプリを作るときに、研究の報告をもとに付けた目安です。学会が決めた格付けではありません。',
+
+  /* ---------- 要医師確認 12. 「食事で気をつけたいこと」（「読みもの」の最初に出ます） ---------- */
+  basics: [
+    { title: 'きっかけは、人によって違います',
+      body: '片頭痛のきっかけは、人によって違います。「片頭痛によくない食べもの」の一覧を、全部さける必要はありません。',
+      basis: '日本の「頭痛の診療ガイドライン2021」は、多くの人に当てはまるきっかけが、その人のきっかけとは限らない、としています。' },
+    { title: '食事を抜かない',
+      body: '3食を、なるべく決まった時間にとりましょう。',
+      basis: '空腹や、食事を抜くことは、片頭痛のきっかけとしてガイドラインに書かれています。' },
+    { title: '水分をとる',
+      body: 'こまめに水分をとりましょう。水分をひかえるように言われている方は、主治医の指示どおりにしてください。',
+      basis: '脱水は、片頭痛のきっかけとしてガイドラインに書かれています。' },
+    { title: 'カフェインは、毎日の量をなるべく同じに',
+      body: '急に増やしたり、急にやめたりしないのがおすすめです。減らすときは、少しずつ。',
+      basis: 'とりすぎでも、急にやめても、頭痛が起きることがあります。' },
+    { title: 'お酒は、自分の場合を知る',
+      body: '飲んだ日と数を記録して、頭痛との重なりを確かめましょう。',
+      basis: 'お酒は、片頭痛のきっかけとしてガイドラインに名前が挙がっています。少しの量で起きる人もいれば、毎回は起きない人もいます。' },
+    { title: '決めつけて、食べものを減らしすぎない',
+      body: '食べものを次々にやめると、栄養が足りなくなったり、食事がつらくなったりすることがあります。やめる前に、診察でご相談ください。',
+      basis: 'ガイドラインも、きびしすぎる制限はストレスになり、かえって調子をくずすことがある、としています。' },
+    { title: '頭痛のない日も記録する',
+      body: '頭痛のない日も、同じように記録してください。',
+      basis: 'くらべる相手がないと、関係はわかりません。' },
+    { title: '「食べたから起きた」とは限りません',
+      body: '片頭痛の前ぶれで、甘いものなどが食べたくなることがあります。',
+      basis: '前ぶれの時期に、特定のものが食べたくなることがある、と国際的な頭痛の分類に書かれています。' }
+  ],
+
+  /* ---------- 要医師確認 13. 「ふりかえり」の数え方と文面 ----------
+     数え方は、このアプリの取り決めです（学会などが決めた基準ではありません）。
+     windowDays を変えたときは、下の method の文（「その日か次の日」）も合わせて直してください。 */
+  review: {
+    windowDays: 1,        // 1 なら「その日か次の日」に始まった頭痛を数える。0 なら「その日」だけ
+    minDays: 30,          // 頭痛を記録した日が、全部でこの日数になるまでは出さない
+    minExposed: 5,        // その項目を「とった日」が、この日数以上あるときだけ出す
+    minUnexposed: 5,      // 「とらなかった日」が、この日数以上あるときだけ出す
+    topN: 3,              // 「重なりが多めだった項目」として先に出す数
+    minDiffPoints: 10,    // 「とった日」と「とらなかった日」の割合の差が、この数字（%の差）以上のものだけを「多め」として出す
+    caffeineHighMg: 200,  // カフェインがこの量以上の日と、それ未満の日をくらべる（下の special.caffeine_high の {mg} に入ります）
+    ranges: [
+      { id: '30', days: 30, label: '直近30日' },
+      { id: '90', days: 90, label: '直近90日' },
+      { id: 'all', days: 0, label: '全部' }
+    ],
+    defaultRange: '90',
+    lead: '重なりは、たまたまのこともあります。片頭痛の前ぶれで特定のものが食べたくなることもあります。気になる重なりは、主治医に見せて相談しましょう。',
+    nextStepTitle: '次の一歩',
+    nextStep: '気になる項目があったら、診察のときにこの画面を見せてご相談ください。自分で試すときは、1つだけを控えて記録を続け、戻して比べます。いくつも同時にやめないでください。',
+    method: '数え方：ある項目を「とった日」のうち、その日か次の日に頭痛が始まった日を数えています（頭痛が何日か続いたときは、始まった日だけを数えます）。同じ日のうち、どちらが先だったかは区別していません。次の日の記録がない日は、数に入れていません。項目が多いと、たまたま重なって見えるものも出てきます。この数え方は、このアプリの取り決めで、学会などが決めた基準ではありません。',
+    foodYes: '食べた日', foodNo: '食べなかった日',
+    drinkYes: '飲んだ日', drinkNo: '飲まなかった日',
+    special: {
+      // skip と late は、朝・昼・夕のどれか1つでも食事を記録した日だけで数えます（3つとも未記入の日は、どちらにも入れません）
+      skip: { name: '食事を抜いた', yes: '抜いた日', no: '抜かなかった日', note: '頭痛のために食べられなかった日も、「抜いた日」に入っています。' },
+      late: { name: '食事がいつもより遅かった', yes: '遅かった日', no: 'そうでない日', note: '頭痛のために食事が遅くなった日も、「遅かった日」に入っています。' },
+      caffeine_high: { name: 'カフェインがおおよそ{mg}mg以上', yes: '{mg}mg以上の日', no: '{mg}mg未満の日', note: '' },
+      craving: { name: '甘いものが無性に食べたくなった', yes: 'あった日', no: 'なかった日', note: '片頭痛の前ぶれで食べたくなっていることもあります（食べたから起きた、とは限りません）。' }
+    }
+  },
+
+  /* ---------- 要医師確認 14. サプリメントのカード（はじめは出しません） ----------
+     showSupplementCard を true にすると、「読みもの」に出ます。量は書いていません。 */
+  showSupplementCard: false,
+  supplement: {
+    title: 'サプリメントについて',
+    lines: [
+      'マグネシウム、ビタミンB2、コエンザイムQ10、ナツシロギクは、日本の「頭痛の診療ガイドライン2021」で、片頭痛の予防の「選択肢として考慮してもよい」（弱い推奨）とされています。',
+      '量は、このアプリには書いていません。始める前に、飲んでいる薬と合わせて、診察でご相談ください。',
+      '「自然のものだから薬より安全」とは限りません。',
+      'ナツシロギクは、妊娠中は使えません。血が止まりにくくなることがあり、血液をさらさらにする薬やアスピリンを飲んでいる方は、特に注意がいります。',
+      'マグネシウムは、とりすぎるとおなかがゆるくなることがあります。腎臓の病気のある方、高齢の方、便秘でマグネシウムの薬を飲んでいる方は、体にたまりすぎるおそれがあるので、始める前にご相談ください。',
+      'ビタミンB2で尿があざやかな黄色になるのは、よくあることです。'
+    ],
+    sources: ['guideline2021', 'dri2025', 'mgo2020', 'amf']
+  },
+
+  /* ---------- 要医師確認 15. そのほかのカード（はじめは出しません） ----------
+     show を true にしたものだけ、「読みもの」に出ます。
+     DASH食・ケトン食・食物IgG抗体検査は、調査メモに「根拠の強さ」の目安がないので、evidence を空にしてあります（根拠の強さは出ません）。
+     出したいときは、'strong' 'mid' 'weak' 'unclear' のどれかを入れてください。 */
+  extraCards: [
+    { id: 'omega3', show: false, name: '魚の油（オメガ3）', examples: '',
+      said: '魚の油を増やし、植物油の一部を減らす食事で、頭痛の日が減ったという試験が1つあります。',
+      known: '研究の段階です。その試験でいちばんの目的にしていた「頭痛による生活への影響」の点数には、はっきりした差が出ませんでした。また、食事の大半を研究する側が用意した試験で、家庭で同じようになるかはわかっていません。サプリメントで同じようになるかも、わかっていません。',
+      evidence: 'weak', evidenceText: '弱い〜中くらい（質の高い試験が1つだけ）',
+      you: '気になる方は、診察でご相談ください。', sources: ['ramsden2021'] },
+    { id: 'dash', show: false, name: 'DASH食（ダッシュ食）', examples: '',
+      said: '海外の小さな試験で、頭痛の回数が減ったという報告があります。',
+      known: '1つの国の、女性だけを対象にした試験です。より質の高い研究が必要とされています。',
+      evidence: '', evidenceText: '',
+      you: '気になる方は、診察でご相談ください。', sources: ['arab2022', 'roldan2025'] },
+    { id: 'keto', show: false, name: 'ケトン食', examples: '',
+      said: '海外の小さな試験で、片頭痛の日数が減ったという報告があります。',
+      known: '医療の管理のもとで行う、エネルギーをとても少なくした食事を、1か月だけ試したものです。自己流で行うのは危険です。',
+      evidence: '', evidenceText: '',
+      you: '気になる方は、診察でご相談ください。', sources: ['dilorenzo2019', 'roldan2025'] },
+    { id: 'igg', show: false, name: '食物IgG抗体検査', examples: '',
+      said: '血液の検査で値の高かった食べものを除く食事が、試されています。',
+      known: '大きめの試験では、12週の時点で頭痛の日数に差はありませんでした。日本アレルギー学会は、この検査を食物アレルギーの原因を調べる方法としてすすめていません。値の高い食べものを除くと、原因でない食べものまで除くことになり、多くの品目に及ぶと健康を害するおそれがある、としています。',
+      evidence: '', evidenceText: '',
+      you: '検査を受ける前や、結果をもとに食べものを除く前に、診察でご相談ください。', sources: ['mitchell2011', 'jsa2015'] },
+    { id: 'weight', show: false, name: '体重', examples: '',
+      said: '肥満は、頭痛がひんぱんになっていく（慢性化する）危険因子の1つとされています。',
+      known: '体重を減らすと頭痛がよくなるかどうかは、はっきりしていません。',
+      evidence: 'mid', evidenceText: '中くらい（減量でよくなるかは はっきりしない）',
+      you: '無理な減量はおすすめしません。体重が気になる方は、診察でご相談ください。', sources: ['guideline2021', 'bond2018'] }
+  ],
+
+  /* ---------- 要医師確認 16. 出典（「読みもの」のいちばん下に小さく出ます） ---------- */
+  sources: {
+    guideline2021: '日本神経学会・日本頭痛学会・日本神経治療学会 監修. 頭痛の診療ガイドライン2021. 医学書院.',
+    ichd3: '国際頭痛学会. 国際頭痛分類 第3版（ICHD-3）. 2018.',
+    fsc: '食品安全委員会. ファクトシート「食品中のカフェイン」（最終更新 平成30年2月23日）.',
+    mhlw: '厚生労働省. 食品に含まれるカフェインの過剰摂取についてQ&A.',
+    mostofsky2020: 'Mostofsky E, et al. Ann Med. 2020;52(7):386-392.',
+    onderwater2019: 'Onderwater GLJ, et al. Eur J Neurol. 2019;26(4):588-595.',
+    marcus1997: 'Marcus DA, et al. Cephalalgia. 1997;17(8):855-62.',
+    nowaczewska2020: 'Nowaczewska M, et al. Nutrients. 2020;12(3):608.',
+    lisicki2021: 'Lisicki M, Schoenen J. Front Neurol. 2021;12:748419.',
+    jansen2003: 'Jansen SC, et al. Ann Allergy Asthma Immunol. 2003;91(3):233-40.',
+    henderson1972: 'Henderson WR, Raskin NH. Lancet. 1972;2(7788):1162-3.',
+    vitali2024: 'Vitali-Silva A, et al. Arq Neuropsiquiatr. 2024;82(11):1-7.',
+    selekler2004: 'Selekler HM, et al. Cephalalgia. 2004;24(4):293-7.',
+    obayashi2016: 'Obayashi Y, Nagamura Y. J Headache Pain. 2016;17:54.',
+    martin2016: 'Martin VT, Vij B. Headache. 2016;56(9):1543-1552.',
+    schiffman1987: 'Schiffman SS, et al. N Engl J Med. 1987;317(19):1181-5.',
+    vandeneeden1994: 'Van den Eeden SK, et al. Neurology. 1994;44(10):1787-93.',
+    amer2014: 'Amer M, et al. BMJ Open. 2014;4(12):e006671.',
+    pogoda2016: 'Pogoda JM, et al. Headache. 2016;56(4):688-98.',
+    izquierdo2019: 'Izquierdo-Casas J, et al. Clin Nutr. 2019;38(1):152-158.',
+    silverman1992: 'Silverman K, et al. N Engl J Med. 1992;327(16):1109-14.',
+    mostofsky2019: 'Mostofsky E, et al. Am J Med. 2019;132(8):984-991.',
+    mittleman2024: 'Mittleman MR, et al. Headache. 2024;64(3):299-305.',
+    spigt2012: 'Spigt M, et al. Fam Pract. 2012;29(4):370-5.',
+    ramsden2021: 'Ramsden CE, et al. BMJ. 2021;374:n1448.',
+    arab2022: 'Arab A, et al. Br J Nutr. 2022;128(8):1535-1544.',
+    dilorenzo2019: 'Di Lorenzo C, et al. Nutrients. 2019;11(8):1742.',
+    roldan2025: 'Roldán-Ruiz A, et al. Nutr Rev. 2025;83(7):e1815-e1827.',
+    mitchell2011: 'Mitchell N, et al. Nutr J. 2011;10:85.',
+    jsa2015: '日本アレルギー学会. 血中食物抗原特異的IgG抗体検査に関する注意喚起（2015年2月25日）.',
+    bond2018: 'Bond DS, et al. Obesity (Silver Spring). 2018;26(1):81-87.',
+    dri2025: '厚生労働省. 「日本人の食事摂取基準（2025年版）」の策定ポイント（2025年2月）.',
+    mgo2020: '酸化マグネシウム製剤の製造販売会社. 酸化マグネシウム製剤 適正使用に関するお願い—高マグネシウム血症—（2020年8月）. 医薬品医療機器総合機構（PMDA）のサイトに掲載.',
+    amf: 'American Migraine Foundation. Migraine and Diet.'
+  }
+};
+/* ===== CONFIG:END ===== */
+
+/* ===== KIT:JS:BEGIN （3アプリ共通の道具。ここは各アプリで書き換えない） ===== */
+var Kit = (function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var isDemo = params.has('demo');
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+
+  /* ---- 日付（すべて端末の現地時刻。文字列は YYYY-MM-DD） ---- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseYmd(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function isYmd(s) { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; return ymd(parseYmd(s)) === s; }
+  function today() { return ymd(new Date()); }
+  function addDays(s, n) { var d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
+  function diffDays(a, b) { return Math.round((parseYmd(a) - parseYmd(b)) / 86400000); }
+  function ymOf(s) { return String(s).slice(0, 7); }
+  function addMonths(ym, n) { var p = ym.split('-'); var d = new Date(+p[0], +p[1] - 1 + n, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+  function daysInMonth(ym) { var p = ym.split('-'); return new Date(+p[0], +p[1], 0).getDate(); }
+  function monthDays(ym) { var n = daysInMonth(ym), a = []; for (var i = 1; i <= n; i++) a.push(ym + '-' + pad2(i)); return a; }
+  function weekday(s) { return parseYmd(s).getDay(); }
+  function wdJa(s) { return WD[weekday(s)]; }
+  function jpDate(s, withYear) { var d = parseYmd(s); return (withYear ? d.getFullYear() + '年' : '') + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）'; }
+  function jpShort(s) { var d = parseYmd(s); return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function jpMonth(ym) { var p = ym.split('-'); return p[0] + '年' + (+p[1]) + '月'; }
+  function nowHm() { var d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+  /* ---- 数 ---- */
+  function normalizeDigits(s) { return String(s == null ? '' : s).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[．。]/g, '.').trim(); }
+  function toInt(s) { var t = normalizeDigits(s); if (!/^\d+$/.test(t)) return null; return parseInt(t, 10); }
+  function toNum(s) { var t = normalizeDigits(s); if (!/^\d+(\.\d+)?$/.test(t)) return null; return parseFloat(t); }
+  function mean(arr) { var a = arr.filter(function (v) { return typeof v === 'number' && isFinite(v); }); if (!a.length) return null; return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+  function round(v, digits) { if (v == null) return null; var m = Math.pow(10, digits || 0); return Math.round(v * m) / m; }
+
+  /* ---- DOM ---- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* el('button',{class:'btn',onclick:fn,'aria-pressed':'true'},'文字',子要素...)。文字は必ず textContent になるので安全 */
+  function el(tag, attrs) {
+    var node = document.createElement(tag), k;
+    if (attrs) for (k in attrs) {
+      if (!Object.prototype.hasOwnProperty.call(attrs, k)) continue;
+      var v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') node.className = v;
+      else if (k === 'text') node.textContent = v;
+      else if (k === 'html') node.innerHTML = v; /* 設定の文言など、信頼できる文字列だけに使う */
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v === true ? '' : v);
+    }
+    for (var i = 2; i < arguments.length; i++) append(node, arguments[i]);
+    return node;
+  }
+  function append(node, c) {
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { append(node, x); }); return; }
+    node.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); return node; }
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs) {
+    var node = document.createElementNS(SVGNS, tag), k;
+    if (attrs) for (k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k) && attrs[k] != null) { if (k === 'text') node.textContent = attrs[k]; else node.setAttribute(k, attrs[k]); } }
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (Array.isArray(c)) c.forEach(function (x) { if (x) node.appendChild(x); }); else if (c) node.appendChild(c); }
+    return node;
+  }
+
+  /* ---- トーストと、画面の中の確認ダイアログ ---- */
+  var toastTimer = null, toastHold = null, toastAt = 0, toastMs = 0;
+  /* 確認ダイアログが出ているあいだは、ダイアログの文に重ならないよう、閉じるまで待ってから出す */
+  function toast(msg, ms) {
+    var t = $('#kit-toast');
+    clearTimeout(toastHold); toastHold = null;
+    if ($('.dialog-back')) {
+      if (t) { t.hidden = true; clearTimeout(toastTimer); }
+      toastHold = setTimeout(function () { toast(msg, ms); }, 300);
+      return;
+    }
+    if (!t) { t = el('div', { id: 'kit-toast', class: 'toast', role: 'status', 'aria-live': 'polite' }); document.body.appendChild(t); }
+    t.textContent = msg; t.hidden = false;
+    toastAt = Date.now(); toastMs = ms || 2600;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, toastMs);
+  }
+  /* Kit.confirm({title, body, ok:'消す', cancel:'やめる', danger:true}) → Promise<boolean>。body は文字列か要素 */
+  function confirmDialog(opt) {
+    return new Promise(function (resolve) {
+      var prev = document.activeElement;
+      function close(v) { document.removeEventListener('keydown', onKey); back.remove(); if (prev && prev.focus) prev.focus(); resolve(v); }
+      function onKey(e) { if (e.key === 'Escape') close(false); }
+      var okBtn = el('button', { type: 'button', class: 'btn ' + (opt.danger ? 'btn-danger solid' : 'btn-primary'), onclick: function () { close(true); } }, opt.ok || 'はい');
+      var actions = el('div', { class: 'actions' });
+      if (opt.cancel !== null) actions.appendChild(el('button', { type: 'button', class: 'btn btn-quiet', onclick: function () { close(false); } }, opt.cancel || 'やめる'));
+      actions.appendChild(okBtn);
+      var box = el('div', { class: 'dialog', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'kit-dlg-t' },
+        el('h3', { id: 'kit-dlg-t' }, opt.title || '確認'),
+        typeof opt.body === 'string' ? el('p', null, opt.body) : opt.body,
+        actions);
+      var back = el('div', { class: 'dialog-back', onclick: function (e) { if (e.target === back) close(false); } }, box);
+      var shown = $('#kit-toast');
+      document.body.appendChild(back); document.addEventListener('keydown', onKey); okBtn.focus();
+      /* 出ていたトーストの扱い。同じ操作で出たばかりのもの（0.5秒以内。例：保存の知らせ → すぐお知らせのダイアログ）だけ、閉じたあとに同じ長さで出し直す。
+         それより前から出ていたものは、隠すだけにする（閉じたあとに古い知らせが出て、いまの画面と食いちがわないように） */
+      if (shown && !shown.hidden && shown.textContent) {
+        if (Date.now() - toastAt < 500) toast(shown.textContent, toastMs);
+        else { shown.hidden = true; clearTimeout(toastTimer); }
+      }
+    });
+  }
+  function info(opt) { return confirmDialog({ title: opt.title, body: opt.body, ok: opt.ok || '閉じる', cancel: null }); }
+
+  /* ---- 保存（localStorage）。同じドメインの別アプリとぶつからないよう、必ず appId つきのキーを使う。
+         localStorage.clear() は絶対に使わない（ほかのアプリの記録まで消えるため） ---- */
+  function lsGet(key) { try { var s = localStorage.getItem(key); return s == null ? null : JSON.parse(s); } catch (e) { return null; } }
+  function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+  function lsDel(key) { try { localStorage.removeItem(key); } catch (e) { } }
+  /* createStore({appId:'bp-diary', version:1, empty:function(){...}, demo:function(){...}, migrate:function(old){...}})
+     → { data, save(), replace(obj), reset(), reload(), meta, saveMeta(), dataKey, metaKey }
+     ?demo のときは demo() のデータをメモリ上だけで使い、保存しない。 */
+  function createStore(opt) {
+    var dataKey = 'ftzhc:' + opt.appId + ':data', metaKey = 'ftzhc:' + opt.appId + ':meta';
+    var store = { appId: opt.appId, isDemo: isDemo, data: null, meta: null };
+    function fresh() { var d = opt.empty(); d.version = opt.version; return d; }
+    if (isDemo) { store.data = opt.demo ? opt.demo() : fresh(); store.data.version = opt.version; store.meta = { firstUseAt: Date.now(), lastExportAt: Date.now(), lastNudgeAt: Date.now() }; }
+    else {
+      load();
+      if (!store.meta.firstUseAt) { store.meta.firstUseAt = Date.now(); lsSet(metaKey, store.meta); }
+    }
+    /* 保存してある内容を読む。こわれた値（オブジェクトでないもの）は使わず、空の形から始める */
+    function load() {
+      var raw = lsGet(dataKey), d = null, m = lsGet(metaKey);
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) { try { d = opt.migrate ? opt.migrate(raw) : raw; } catch (e) { d = null; } }
+      if (!d || typeof d !== 'object') d = fresh();
+      d.version = opt.version;
+      store.data = d;
+      store.meta = (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+    }
+    store.dataKey = dataKey; store.metaKey = metaKey;
+    /* ほかのタブ・窓で保存された内容を読み直す（古い画面からの保存で、新しい記録を上書きしないため）。?demo では何もしない */
+    store.reload = function () {
+      if (isDemo || saveFailed) return;   /* 保存できていない内容がメモリにあるときは、読み直しで消さない */
+      try { localStorage.getItem(dataKey); } catch (e) { return; }   /* 保存場所が読めない設定のときも、いまの内容をそのまま使う */
+      load();
+    };
+    var saveFailed = false;
+    store.save = function () {
+      if (isDemo) return true;
+      var ok = lsSet(dataKey, store.data);
+      saveFailed = !ok;
+      if (!ok) toast('保存できませんでした。端末の空き容量や、ブラウザの設定（プライベートモードなど）をご確認ください。', 6000);
+      else requestPersist();
+      return ok;
+    };
+    store.saveMeta = function () { if (!isDemo) lsSet(metaKey, store.meta); };
+    store.replace = function (obj) { store.data = opt.migrate ? opt.migrate(obj) : obj; store.data.version = opt.version; return store.save(); };
+    store.reset = function () { store.data = fresh(); if (!isDemo) { lsDel(dataKey); } };
+    return store;
+  }
+  var persistAsked = false;
+  function requestPersist() {
+    if (persistAsked || isDemo) return; persistAsked = true;
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { }); } catch (e) { }
+  }
+
+  /* ---- 書き出し・読み込み ---- */
+  function download(filename, text, mime) {
+    var blob = new Blob([text], { type: mime || 'application/octet-stream' });
+    var url = URL.createObjectURL(blob);
+    var a = el('a', { href: url, download: filename }); document.body.appendChild(a); a.click();
+    setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 1000);
+  }
+  /* 書き出しファイルの形: { app:'bp-diary', formatVersion:1, exportedAt:'ISO', data:{...} } */
+  function exportJson(store, label) {
+    var payload = { app: store.appId, formatVersion: 1, exportedAt: new Date().toISOString(), data: store.data };
+    download((label || store.appId) + '_' + today() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    store.meta.lastExportAt = Date.now(); store.saveMeta();
+  }
+  /* 読み込み。違うアプリのファイルや壊れたファイルは reject（message は日本語）。中身の検証は validate(data) で行い、だめなら理由の文字列を返す */
+  function importJsonFile(file, appId, validate) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('ファイルが選ばれていません。')); return; }
+      if (file.size > 5 * 1024 * 1024) { reject(new Error('ファイルが大きすぎます。')); return; }
+      var r = new FileReader();
+      r.onerror = function () { reject(new Error('ファイルを読めませんでした。')); };
+      r.onload = function () {
+        var obj;
+        try { obj = JSON.parse(String(r.result)); } catch (e) { reject(new Error('このファイルは読み込めません（形式が違います）。')); return; }
+        if (!obj || typeof obj !== 'object' || obj.app !== appId || !obj.data || typeof obj.data !== 'object') { reject(new Error('このアプリの書き出しファイルではありません。')); return; }
+        if (validate) { var why = validate(obj.data); if (why) { reject(new Error(why)); return; } }
+        resolve(obj.data);
+      };
+      r.readAsText(file);
+    });
+  }
+  function csvCell(v) { var s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function toCsv(rows) { return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n'; }
+  /* 月に1回ほど書き出しを促すか。hasRecords は記録が1件でもあるか */
+  function backupDue(store, hasRecords, days) {
+    if (isDemo || !hasRecords) return false;
+    var span = (days || 30) * 86400000, now = Date.now(), m = store.meta;
+    var base = m.lastExportAt || m.firstUseAt || now;
+    if (now - base < span) return false;
+    if (m.lastNudgeAt && now - m.lastNudgeAt < 7 * 86400000) return false;
+    return true;
+  }
+  function backupNudged(store) { store.meta.lastNudgeAt = Date.now(); store.saveMeta(); }
+
+  /* ---- 画面の切り替え（下のタブ）。<nav class="tabbar"> の button[data-view] と <section class="view" data-view="..."> を対応させる ---- */
+  function initTabs(opt) {
+    opt = opt || {};
+    var btns = $$('.tabbar button[data-view]'), views = $$('.view[data-view]');
+    var names = views.map(function (v) { return v.getAttribute('data-view'); });
+    function show(name, silent) {
+      if (names.indexOf(name) < 0) name = names[0];
+      views.forEach(function (v) { v.classList.toggle('is-active', v.getAttribute('data-view') === name); });
+      btns.forEach(function (b) { if (b.getAttribute('data-view') === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      if (!silent) { try { history.replaceState(null, '', location.pathname + location.search + '#' + name); } catch (e) { } window.scrollTo(0, 0); }
+      if (opt.onShow) opt.onShow(name);
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-view')); }); });
+    show((location.hash || '').replace('#', '') || names[0], true);
+    return { show: show, current: function () { var v = $('.view.is-active'); return v ? v.getAttribute('data-view') : null; } };
+  }
+  /* 指定した view だけを印刷する */
+  function printView(name) {
+    var v = $('.view[data-view="' + name + '"]'); if (!v) return;
+    v.classList.add('is-print');
+    var done = function () { v.classList.remove('is-print'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () { window.print(); }, 50);
+  }
+  function isStandalone() { try { return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } }
+  function showDemoBanner() {
+    if (!isDemo) return;
+    var b = el('div', { class: 'demo-banner', role: 'status' }, '見本データを表示中（保存されません）');
+    var app = $('.app'); if (app) app.insertBefore(b, app.firstChild);
+  }
+  /* ホーム画面への追加の説明（3アプリ共通の文面） */
+  function homeGuide() {
+    return el('div', { class: 'stack' },
+      el('p', { class: 'lead' }, 'ホーム画面に追加すると、アプリのようにすぐ開けます。iPhoneでは、ホーム画面から開いて使うほうが記録が消えにくくなります。'),
+      el('details', { class: 'acc', open: true }, el('summary', null, 'iPhone・iPad（Safari）'),
+        el('div', { class: 'acc-body' }, el('ol', { class: 'steps' },
+          el('li', null, 'Safariでこのページを開きます。'),
+          el('li', null, '画面の下（または上）にある「共有」ボタン（四角から上向きの矢印が出ているマーク）を押します。'),
+          el('li', null, '出てきた一覧から「ホーム画面に追加」を選びます。'),
+          el('li', null, '右上の「追加」を押します。ホーム画面にアイコンができます。')))),
+      el('details', { class: 'acc' }, el('summary', null, 'Android（Chrome）'),
+        el('div', { class: 'acc-body' }, el('ol', { class: 'steps' },
+          el('li', null, 'Chromeでこのページを開きます。'),
+          el('li', null, '右上の「︙」（点が3つ縦に並んだマーク）を押します。'),
+          el('li', null, '「ホーム画面に追加」（または「アプリをインストール」）を選びます。'),
+          el('li', null, '「追加」を押します。ホーム画面にアイコンができます。')))),
+      el('p', { class: 'small' }, '記録はこのスマホの中だけに保存されます。機種変更の前や、ブラウザの履歴・データを消す前には、「設定」の「記録を書き出す」でファイルに保存してください。'));
+  }
+
+  return {
+    isDemo: isDemo, WD: WD,
+    pad2: pad2, ymd: ymd, parseYmd: parseYmd, isYmd: isYmd, today: today, addDays: addDays, diffDays: diffDays, ymOf: ymOf, addMonths: addMonths,
+    daysInMonth: daysInMonth, monthDays: monthDays, weekday: weekday, wdJa: wdJa, jpDate: jpDate, jpShort: jpShort, jpMonth: jpMonth, nowHm: nowHm,
+    normalizeDigits: normalizeDigits, toInt: toInt, toNum: toNum, mean: mean, round: round,
+    $: $, $$: $$, esc: esc, el: el, clear: clear, svg: svg,
+    toast: toast, confirm: confirmDialog, info: info,
+    createStore: createStore, requestPersist: requestPersist,
+    download: download, exportJson: exportJson, importJsonFile: importJsonFile, toCsv: toCsv, backupDue: backupDue, backupNudged: backupNudged,
+    initTabs: initTabs, printView: printView, isStandalone: isStandalone, showDemoBanner: showDemoBanner, homeGuide: homeGuide
+  };
+})();
+/* ===== KIT:JS:END ===== */
+
+/* ===== LOGIC:BEGIN （計算だけ。画面に触らない） ===== */
+var Logic = (function () {
+  'use strict';
+  var LIM = CONFIG.limits;
+  var MEAL_IDS = CONFIG.meals.list.map(function (m) { return m.id; });          // 画面に出す食事（朝・昼・夕）
+  var MEAL_KEYS = ['b', 'l', 'd'].concat(MEAL_IDS.filter(function (m) { return ['b', 'l', 'd'].indexOf(m) < 0; }));   // 保存データに持つ食事
+  var MIN_DATE = '2000-01-01', MAX_DATE = '2100-12-31', MAX_DAYS = 5000;
+  /* 保存データを整えるときの上限。
+     CONFIG.limits は「入力欄に入れられる上限」。公開後に CONFIG.limits を小さくしても、前の記録が削られないよう、
+     保存データ・読み込んだファイルは、ここの数字（と CONFIG.limits の大きいほう）で切る。 */
+  var KEEP = {
+    count: Math.max(99, LIM.countMax | 0), other: Math.max(200, LIM.otherChars | 0), memo: Math.max(2000, LIM.memoChars | 0),
+    customFoods: Math.max(30, LIM.customFoods | 0), customName: Math.max(40, LIM.customNameChars | 0), ids: 20
+  };
+
+  /* ---- 小さな道具 ---- */
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  /* '{n}日' のような印を、数字や文字に置きかえる */
+  function fmt(s, o) { return String(s == null ? '' : s).replace(/\{(\w+)\}/g, function (m, k) { return o && has(o, k) && o[k] != null ? String(o[k]) : m; }); }
+  /* 保存に使ってよい名前（半角の小文字で始まる短い英数字）だけを通す */
+  function safeId(s) { return typeof s === 'string' && /^[a-z][a-z0-9_-]{0,23}$/.test(s); }
+  function customId(s) { return typeof s === 'string' && /^c[1-9][0-9]{0,3}$/.test(s); }
+  function chars(s, max) { return Array.from(s).slice(0, max).join(''); }
+  /* 1行の文字（名前・その他）。改行や制御文字は空白にして、長さを切る */
+  function cleanLine(s, max) {
+    if (typeof s !== 'string') return '';
+    return chars(s.slice(0, max * 4 + 16).replace(/[\u0000-\u001F\u007F\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim(), max);
+  }
+  /* メモ。改行は残し、ほかの制御文字は空白にして、長さを切る */
+  function cleanMemo(s, max) {
+    if (typeof s !== 'string') return '';
+    return chars(s.slice(0, max * 4 + 16).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F\u2028\u2029]/g, ' ').trim(), max);
+  }
+  function validDate(k) { return Kit.isYmd(k) && k >= MIN_DATE && k <= MAX_DATE; }
+  function uniq(arr) { var seen = {}, out = []; arr.forEach(function (x) { if (!has(seen, x)) { seen[x] = 1; out.push(x); } }); return out; }
+
+  /* ---- 保存データの形 ---- */
+  function emptyDay() {
+    return { headache: null, onset: null, meals: { b: null, l: null, d: null }, drinks: {}, foods: [], other: '', craving: false, factors: [], memo: '' };
+  }
+  function emptyData() { return { version: 1, settings: { itemOn: {}, customFoods: [] }, days: {} }; }
+
+  /* 1日分の記録を、決まった形に整える（知らない項目・おかしな値は捨てる）。
+     選択肢の id（始まった時間帯・食事の状態・重なったこと・食べたもの・飲みもの）は、今の CONFIG にないものでも、
+     形が安全なら残す（公開後に CONFIG から選択肢を消しても、前の記録が消えないように）。
+     画面や表には、今の CONFIG にあるものだけを出す。 */
+  function cleanDay(r) {
+    var d = emptyDay();
+    if (!isObj(r)) return d;
+    if (r.headache === 0 || r.headache === 1 || r.headache === 2 || r.headache === 3) d.headache = r.headache;
+    if (d.headache > 0 && safeId(r.onset)) d.onset = r.onset;
+    if (isObj(r.meals)) MEAL_KEYS.forEach(function (m) { if (safeId(r.meals[m])) d.meals[m] = r.meals[m]; });
+    if (isObj(r.drinks)) Object.keys(r.drinks).slice(0, 60).forEach(function (k) {
+      var v = r.drinks[k];
+      if (!safeId(k) || typeof v !== 'number' || !isFinite(v)) return;
+      v = Math.min(KEEP.count, Math.floor(v));
+      if (v > 0) d.drinks[k] = v;
+    });
+    if (Array.isArray(r.foods)) d.foods = uniq(r.foods.slice(0, 200).filter(safeId)).slice(0, 40);
+    d.other = cleanLine(r.other, KEEP.other);
+    d.craving = r.craving === true;
+    if (Array.isArray(r.factors)) d.factors = uniq(r.factors.slice(0, 100).filter(safeId)).slice(0, KEEP.ids);
+    d.memo = cleanMemo(r.memo, KEEP.memo);
+    return d;
+  }
+  function dayHasContent(d) {
+    if (!isObj(d)) return false;
+    if (d.headache != null) return true;
+    if (isObj(d.meals) && MEAL_KEYS.some(function (m) { return d.meals[m] != null; })) return true;
+    if (isObj(d.drinks) && Object.keys(d.drinks).length) return true;
+    if (Array.isArray(d.foods) && d.foods.length) return true;
+    if (Array.isArray(d.factors) && d.factors.length) return true;
+    return !!(d.other || d.craving || d.memo);
+  }
+  function sameDay(a, b) { return JSON.stringify(cleanDay(a)) === JSON.stringify(cleanDay(b)); }
+
+  /* 保存してあったデータ・読み込んだファイルを、決まった形に整える。どんな値が来ても、必ず正しい形を返す */
+  function migrate(raw) {
+    var out = emptyData();
+    if (!isObj(raw)) return out;
+    var s = isObj(raw.settings) ? raw.settings : {};
+    if (Array.isArray(s.customFoods)) {
+      var seenId = {}, seenName = {};
+      s.customFoods.slice(0, 200).forEach(function (c) {
+        if (out.settings.customFoods.length >= KEEP.customFoods) return;
+        if (!isObj(c) || !customId(c.id) || has(seenId, c.id)) return;
+        var name = cleanLine(c.name, KEEP.customName);
+        if (!name || has(seenName, name)) return;
+        seenId[c.id] = 1; seenName[name] = 1;
+        out.settings.customFoods.push({ id: c.id, name: name });
+      });
+    }
+    if (isObj(s.itemOn)) Object.keys(s.itemOn).slice(0, 200).forEach(function (k) {
+      if (safeId(k) && typeof s.itemOn[k] === 'boolean') out.settings.itemOn[k] = s.itemOn[k];
+    });
+    if (isObj(raw.days)) {
+      var keys = Object.keys(raw.days).filter(validDate).sort();
+      if (keys.length > MAX_DAYS) keys = keys.slice(keys.length - MAX_DAYS);
+      keys.forEach(function (k) { var d = cleanDay(raw.days[k]); if (dayHasContent(d)) out.days[k] = d; });
+    }
+    return out;
+  }
+  /* 読み込むファイルの中身を確かめる。だめなときは理由の文字を返す（よいときは null） */
+  function validate(data) {
+    var U = CONFIG.ui;
+    if (!isObj(data)) return U.importErrFormat;
+    if (!isObj(data.days)) return U.importErrNoDays;
+    var n = Object.keys(data.days).length;
+    if (n > 0 && countDays(migrate(data)) === 0) return U.importErrUnreadable;
+    return null;
+  }
+  function countDays(data) { return isObj(data) && isObj(data.days) ? Object.keys(data.days).length : 0; }
+
+  /* ---- 項目（飲みもの・食べたもの） ---- */
+  function settingsOf(data) { return isObj(data) && isObj(data.settings) ? data.settings : { itemOn: {}, customFoods: [] }; }
+  function isOn(settings, item) {
+    if (isObj(settings) && isObj(settings.itemOn) && has(settings.itemOn, item.id)) return settings.itemOn[item.id] === true;
+    return item.defaultOn !== false;
+  }
+  function customFoods(settings) { return isObj(settings) && Array.isArray(settings.customFoods) ? settings.customFoods : []; }
+  /* 画面に出す飲みもの。keep（その日に数が入っている id の入れ物）にあるものは、オフでも出す */
+  function drinkList(settings, keep) {
+    return CONFIG.drinks.filter(function (x) { return isOn(settings, x) || (isObj(keep) && has(keep, x.id) && keep[x.id] > 0); });
+  }
+  /* 画面に出す食べもの（自分で足した項目を含む）。keep（その日に選んである id の並び）にあるものは、オフでも出す */
+  function foodList(settings, keep) {
+    var k = Array.isArray(keep) ? keep : [];
+    var base = CONFIG.foods.map(function (f) { return { id: f.id, name: f.name, short: f.short || f.name, examples: f.examples || '', defaultOn: f.defaultOn, custom: false }; });
+    var mine = customFoods(settings).map(function (c) { return { id: c.id, name: c.name, short: c.name, examples: '', defaultOn: true, custom: true }; });
+    return base.concat(mine).filter(function (x) { return isOn(settings, x) || k.indexOf(x.id) >= 0; });
+  }
+  function findById(arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; }
+  /* 食べたものの id から名前（見つからなければ null） */
+  function foodName(settings, id, useShort) {
+    var f = findById(CONFIG.foods, id);
+    if (f) return useShort ? (f.short || f.name) : f.name;
+    var c = findById(customFoods(settings), id);
+    return c ? c.name : null;
+  }
+  function nextCustomId(settings) {
+    var max = 0;
+    customFoods(settings).forEach(function (c) { var n = parseInt(String(c.id).slice(1), 10); if (n > max) max = n; });
+    return 'c' + (max + 1);
+  }
+  /* 自分の項目を足せるか確かめる。→ {ok:true, item:{id,name}} か {ok:false, reason:'empty'|'dup'|'max'} */
+  function newCustomFood(settings, name) {
+    var nm = cleanLine(name, LIM.customNameChars);
+    if (!nm) return { ok: false, reason: 'empty' };
+    var list = customFoods(settings);
+    var dup = list.some(function (c) { return c.name === nm; }) || CONFIG.foods.some(function (f) { return f.name === nm; });
+    if (dup) return { ok: false, reason: 'dup' };
+    if (list.length >= LIM.customFoods) return { ok: false, reason: 'max' };
+    return { ok: true, item: { id: nextCustomId(settings), name: nm } };
+  }
+  /* 自分の項目を消す（すべての日の記録から、その印も消す）。data を直接書きかえる */
+  function removeCustomFood(data, id) {
+    var s = settingsOf(data);
+    s.customFoods = customFoods(s).filter(function (c) { return c.id !== id; });
+    if (isObj(s.itemOn)) delete s.itemOn[id];
+    Object.keys(data.days).forEach(function (k) {
+      var d = data.days[k];
+      if (Array.isArray(d.foods)) d.foods = d.foods.filter(function (f) { return f !== id; });
+      if (!dayHasContent(d)) delete data.days[k];
+    });
+    return data;
+  }
+
+  /* ---- カフェインのおおよその量 ---- */
+  function caffeineRaw(day) {
+    if (!isObj(day) || !isObj(day.drinks)) return 0;
+    var mg = 0;
+    CONFIG.drinks.forEach(function (x) { var n = day.drinks[x.id]; if (x.caffeineMg > 0 && typeof n === 'number' && n > 0) mg += x.caffeineMg * n; });
+    return mg;
+  }
+  function roundCaffeine(mg) { var u = CONFIG.caffeine.roundTo || 10; return Math.round(mg / u) * u; }
+  function caffeineMg(day) { return roundCaffeine(caffeineRaw(day)); }
+  function drinkCount(day, id) { return isObj(day) && isObj(day.drinks) && typeof day.drinks[id] === 'number' ? day.drinks[id] : 0; }
+
+  /* ---- 頭痛の判定 ---- */
+  function hRecorded(days, d) { return has(days, d) && isObj(days[d]) && typeof days[d].headache === 'number'; }
+  function hasHeadache(days, d) { return hRecorded(days, d) && days[d].headache > 0; }
+  /* 頭痛が「始まった日」か（前の日にも頭痛の記録があれば、続きとみなして数えない） */
+  function isOnset(days, d) { return hasHeadache(days, d) && !hasHeadache(days, Kit.addDays(d, -1)); }
+  function anyMeal(day, state) { return isObj(day) && isObj(day.meals) && MEAL_IDS.some(function (m) { return day.meals[m] === state; }); }
+  /* 朝・昼・夕のどれか1つでも、食事を記録してあるか（3つとも未記入なら false） */
+  function mealsRecorded(day) { return isObj(day) && isObj(day.meals) && MEAL_IDS.some(function (m) { return !!findById(CONFIG.meals.states, day.meals[m]); }); }
+
+  /* ---- ふりかえり ---- */
+  /* くらべる項目の一覧 */
+  function reviewItems(settings) {
+    var R = CONFIG.review, S = R.special, out = [];
+    CONFIG.drinks.forEach(function (x) {
+      if (x.review !== true) return;
+      out.push({ id: x.id, kind: 'drink', name: x.name, yes: R.drinkYes, no: R.drinkNo, note: '', test: function (day) { return drinkCount(day, x.id) > 0; } });
+    });
+    var mg = { mg: R.caffeineHighMg };
+    out.push({ id: 'caffeine_high', kind: 'special', name: fmt(S.caffeine_high.name, mg), yes: fmt(S.caffeine_high.yes, mg), no: fmt(S.caffeine_high.no, mg), note: S.caffeine_high.note || '',
+      test: function (day) { return caffeineRaw(day) >= R.caffeineHighMg; } });
+    /* 食事の2項目は、食事を記録した日だけでくらべる（applies が false の日は、「とった日」にも「とらなかった日」にも入れない） */
+    out.push({ id: 'skip', kind: 'special', name: S.skip.name, yes: S.skip.yes, no: S.skip.no, note: S.skip.note || '', applies: mealsRecorded, test: function (day) { return anyMeal(day, 'skipped'); } });
+    out.push({ id: 'late', kind: 'special', name: S.late.name, yes: S.late.yes, no: S.late.no, note: S.late.note || '', applies: mealsRecorded, test: function (day) { return anyMeal(day, 'late'); } });
+    CONFIG.foods.forEach(function (f) {
+      out.push({ id: f.id, kind: 'food', name: f.name, yes: R.foodYes, no: R.foodNo, note: f.reviewNote || '', test: function (day) { return day.foods.indexOf(f.id) >= 0; } });
+    });
+    customFoods(settings).forEach(function (c) {
+      out.push({ id: c.id, kind: 'food', name: c.name, yes: R.foodYes, no: R.foodNo, note: '', test: function (day) { return day.foods.indexOf(c.id) >= 0; } });
+    });
+    out.push({ id: 'craving', kind: 'special', name: S.craving.name, yes: S.craving.yes, no: S.craving.no, note: S.craving.note || '', test: function (day) { return day.craving === true; } });
+    return out;
+  }
+  function pct(hit, n) { return n > 0 ? Math.round(hit * 100 / n) : 0; }
+  /* review(data, today, rangeDays)
+     rangeDays … 直近の日数（0 か null なら全部）。today は 'YYYY-MM-DD'。
+     返すもの … { from, to, totalRecorded, ready, needDays, recorded, headacheDays, onsets, evaluable, compared, top[], others[], pending[] }
+       compared … くらべられた項目の数（top と others の合計）。0 なら「まだ、くらべられる項目がない」 */
+  function review(data, today, rangeDays) {
+    var R = CONFIG.review, w = Math.max(0, R.windowDays | 0);
+    var days = isObj(data) && isObj(data.days) ? data.days : {};
+    var settings = settingsOf(data);
+    var all = Object.keys(days).filter(function (k) { return validDate(k) && k <= today; }).sort();
+    var totalRecorded = all.filter(function (k) { return hRecorded(days, k); }).length;
+    var from = rangeDays > 0 ? Kit.addDays(today, -(rangeDays - 1)) : (all.length ? all[0] : today);
+    var inRange = all.filter(function (k) { return k >= from; });
+    var res = {
+      from: from, to: today, windowDays: w,
+      totalRecorded: totalRecorded, ready: totalRecorded >= R.minDays, needDays: Math.max(0, R.minDays - totalRecorded),
+      recorded: 0, headacheDays: 0, onsets: 0, evaluable: 0, compared: 0, top: [], others: [], pending: []
+    };
+    inRange.forEach(function (k) {
+      if (!hRecorded(days, k)) return;
+      res.recorded++;
+      if (days[k].headache > 0) res.headacheDays++;
+      if (isOnset(days, k)) res.onsets++;
+    });
+    /* 判定できる日：その日と、次の日（windowDays 日ぶん）の頭痛の欄が記録されている日 */
+    var evalDays = inRange.filter(function (k) {
+      if (!hRecorded(days, k)) return false;
+      for (var i = 1; i <= w; i++) { var n = Kit.addDays(k, i); if (n > today || !hRecorded(days, n)) return false; }
+      return true;
+    });
+    res.evaluable = evalDays.length;
+    /* 「ほかのことも重なっていた日」に数える選択肢（overlap:false のもの＝頭痛薬 は数えない。頭痛が起きたから飲むものなので） */
+    var counts = {};
+    CONFIG.factors.forEach(function (f) { if (f.overlap !== false) counts[f.id] = 1; });
+    var hit = {}, other = {};
+    evalDays.forEach(function (k) {
+      var h = false, o = false;
+      for (var i = 0; i <= w; i++) {
+        var n = Kit.addDays(k, i);
+        if (isOnset(days, n)) h = true;
+        if (has(days, n) && Array.isArray(days[n].factors) && days[n].factors.some(function (f) { return has(counts, f); })) o = true;
+      }
+      hit[k] = h; other[k] = o;
+    });
+    var rows = reviewItems(settings).map(function (it, idx) {
+      var r = { id: it.id, kind: it.kind, name: it.name, yes: it.yes, no: it.no, note: it.note, order: idx,
+        exposed: 0, exposedHit: 0, unexposed: 0, unexposedHit: 0, overlap: 0 };
+      evalDays.forEach(function (k) {
+        if (it.applies && !it.applies(days[k])) return;
+        if (it.test(days[k])) { r.exposed++; if (hit[k]) { r.exposedHit++; if (other[k]) r.overlap++; } }
+        else { r.unexposed++; if (hit[k]) r.unexposedHit++; }
+      });
+      r.needExposed = Math.max(0, R.minExposed - r.exposed);
+      r.needUnexposed = Math.max(0, R.minUnexposed - r.unexposed);
+      r.ok = r.needExposed === 0 && r.needUnexposed === 0;
+      r.pctExposed = pct(r.exposedHit, r.exposed);
+      r.pctUnexposed = pct(r.unexposedHit, r.unexposed);
+      r.diff = r.exposed > 0 && r.unexposed > 0 ? (r.exposedHit / r.exposed - r.unexposedHit / r.unexposed) * 100 : 0;
+      return r;
+    });
+    var okRows = rows.filter(function (r) { return r.ok; }).sort(function (a, b) { return (b.diff - a.diff) || (b.exposed - a.exposed) || (a.order - b.order); });
+    okRows.forEach(function (r) {
+      if (res.top.length < R.topN && r.diff >= R.minDiffPoints) res.top.push(r); else res.others.push(r);
+    });
+    res.compared = res.top.length + res.others.length;
+    res.pending = rows.filter(function (r) { return !r.ok && r.exposed > 0; });
+    return res;
+  }
+
+  /* ---- 「医師に見せる」の表とまとめ ---- */
+  function levelOf(v) { return findById(CONFIG.headache.levels.map(function (l) { return { id: l.v, label: l.label, mark: l.mark }; }), v); }
+  function headacheText(day) {
+    if (!isObj(day) || typeof day.headache !== 'number') return '';
+    var l = levelOf(day.headache); if (!l) return '';
+    var t = l.mark + ' ' + l.label;
+    if (day.headache > 0 && day.onset) { var o = findById(CONFIG.headache.onset, day.onset); if (o) t += '（' + fmt(CONFIG.ui.onsetFrom, { label: o.label }) + '）'; }
+    return t;
+  }
+  function mealsText(day) {
+    if (!isObj(day) || !isObj(day.meals)) return '';
+    if (!mealsRecorded(day)) return '';
+    return CONFIG.meals.list.map(function (m) {
+      var st = findById(CONFIG.meals.states, day.meals[m.id]);
+      return m.short + (st ? st.mark : CONFIG.ui.mealBlank);
+    }).join(' ');
+  }
+  /* 飲んだもの・食べたものを1行に（水分は別の列に出すので入れない） */
+  function itemsText(day, settings) {
+    if (!isObj(day)) return '';
+    var parts = [];
+    CONFIG.drinks.forEach(function (x) { if (x.id === CONFIG.waterId) return; var n = drinkCount(day, x.id); if (n > 0) parts.push((x.short || x.name) + n + x.unit); });
+    (Array.isArray(day.foods) ? day.foods : []).forEach(function (id) { var nm = foodName(settings, id, true); if (nm) parts.push(nm); });
+    if (day.other) parts.push(day.other);
+    return parts.join('・');
+  }
+  function factorsText(day) {
+    if (!isObj(day)) return '';
+    var parts = (Array.isArray(day.factors) ? day.factors : []).map(function (id) { var f = findById(CONFIG.factors, id); return f ? (f.short || f.label) : null; }).filter(Boolean);
+    if (day.craving === true) parts.push(CONFIG.ui.cravingShort);
+    return parts.join('・');
+  }
+  function memoText(day, maxChars) {
+    if (!isObj(day)) return '';
+    var f = factorsText(day), m = String(day.memo || '').replace(/\s+/g, ' ').trim();
+    if (maxChars > 0 && Array.from(m).length > maxChars) m = chars(m, maxChars) + '…';
+    return (f ? '［' + f + '］' : '') + m;
+  }
+  /* 1か月分の表の行。記録のない日も、空の行として入る */
+  function monthRows(data, ym) {
+    var days = isObj(data) && isObj(data.days) ? data.days : {}, settings = settingsOf(data);
+    return Kit.monthDays(ym).map(function (d) {
+      var day = has(days, d) ? days[d] : null;
+      var water = day ? drinkCount(day, CONFIG.waterId) : 0;
+      return {
+        date: d, label: Kit.jpShort(d) + '（' + Kit.wdJa(d) + '）', has: !!day,
+        headache: day ? headacheText(day) : '', level: day && typeof day.headache === 'number' ? day.headache : null,
+        meals: day ? mealsText(day) : '', items: day ? itemsText(day, settings) : '',
+        caffeine: day ? caffeineMg(day) : null, water: water > 0 ? water : null,
+        memo: day ? memoText(day, LIM.tableMemoChars) : ''
+      };
+    });
+  }
+  /* 1か月分のまとめ */
+  function monthSummary(data, ym) {
+    var days = isObj(data) && isObj(data.days) ? data.days : {};
+    var s = { days: Kit.daysInMonth(ym), any: 0, recorded: 0, headache: 0, strong: 0, onsets: 0, skipped: 0, late: 0, alcohol: 0, caffeineAvg: null };
+    var caf = [];
+    Kit.monthDays(ym).forEach(function (d) {
+      if (!has(days, d)) return;
+      var day = days[d]; s.any++;
+      if (typeof day.headache === 'number') { s.recorded++; if (day.headache > 0) s.headache++; if (day.headache === 3) s.strong++; }
+      if (isOnset(days, d)) s.onsets++;
+      if (anyMeal(day, 'skipped')) s.skipped++;
+      if (anyMeal(day, 'late')) s.late++;
+      if (drinkCount(day, CONFIG.alcoholId) > 0) s.alcohol++;
+      caf.push(caffeineRaw(day));
+    });
+    var m = Kit.mean(caf);
+    s.caffeineAvg = m == null ? null : roundCaffeine(m);
+    return s;
+  }
+
+  /* ---- 表計算ソフト用（CSV）の行 ---- */
+  function csvRows(data) {
+    var C = CONFIG.ui.csv, days = isObj(data) && isObj(data.days) ? data.days : {}, settings = settingsOf(data);
+    var sep = C.sep || '、';   // 1つのマスに、いくつか入れるときの区切り（項目の名前には「・」が入っているので、「・」は使わない）
+    var head = [C.date, C.wd, C.headache, C.onset];
+    CONFIG.meals.list.forEach(function (m) { head.push(m.label); });
+    CONFIG.drinks.forEach(function (x) { head.push(x.name + '（' + x.unit + '）'); });
+    head.push(C.caffeine, C.foods, C.other, C.craving, C.factors, C.memo);
+    var rows = [head];
+    Object.keys(days).filter(validDate).sort().forEach(function (d) {
+      var day = days[d], lv = typeof day.headache === 'number' ? levelOf(day.headache) : null, on = findById(CONFIG.headache.onset, day.onset);
+      var row = [d, Kit.wdJa(d), lv ? lv.label : '', on ? on.label : ''];
+      CONFIG.meals.list.forEach(function (m) { var st = findById(CONFIG.meals.states, isObj(day.meals) ? day.meals[m.id] : null); row.push(st ? st.label : ''); });
+      CONFIG.drinks.forEach(function (x) { row.push(drinkCount(day, x.id)); });
+      row.push(caffeineMg(day));
+      row.push((Array.isArray(day.foods) ? day.foods : []).map(function (id) { return foodName(settings, id, false); }).filter(Boolean).join(sep));
+      row.push(day.other || '');
+      row.push(day.craving === true ? C.yes : '');
+      row.push((Array.isArray(day.factors) ? day.factors : []).map(function (id) { var f = findById(CONFIG.factors, id); return f ? f.label : null; }).filter(Boolean).join(sep));
+      row.push(day.memo || '');
+      rows.push(row);
+    });
+    return rows;
+  }
+
+  /* ---- 「きょう」の画面の部品のための計算 ---- */
+  /* 画面に出す「ほかに重なったこと」の選択肢。show:false のものは出さない（その日に選んであれば出す） */
+  function factorList(day) {
+    var k = isObj(day) && Array.isArray(day.factors) ? day.factors : [];
+    return CONFIG.factors.filter(function (f) { return f.show !== false || k.indexOf(f.id) >= 0; });
+  }
+  /* きょう選んだものの「ひとこと」。→ [{ id（「くわしく読む」で開く説明カード。なければ null）, name, tip, note（先に出す注意書き。なければ空） }] */
+  function tipEntries(day) {
+    var out = [], seen = {}, N = CONFIG.notes;
+    if (!isObj(day)) return out;
+    function noteOf(key) { return typeof key === 'string' && has(N, key) && typeof N[key] === 'string' ? N[key] : ''; }
+    function addTopic(id, note) {
+      var t = findById(CONFIG.topicCards, id);
+      if (!t || !t.tip) return;
+      if (has(seen, id)) { if (note && !seen[id].note) seen[id].note = note; return; }
+      seen[id] = { id: id, name: t.name, tip: t.tip, note: note || '' };
+      out.push(seen[id]);
+    }
+    if (anyMeal(day, 'skipped') || anyMeal(day, 'late')) addTopic('skip', '');
+    CONFIG.drinks.forEach(function (x) { if (x.showTip === true && x.card && drinkCount(day, x.id) > 0) addTopic(x.card, noteOf(x.tipNote)); });
+    /* 食べたものの ひとこと は、説明カードを出している項目だけ（showCard:false の項目は、文面を院長が確認するまで出さない） */
+    (Array.isArray(day.foods) ? day.foods : []).forEach(function (id) {
+      var f = findById(CONFIG.foods, id);
+      if (f && f.tip && f.showCard === true) out.push({ id: f.id, name: f.name, tip: f.tip, note: '' });
+    });
+    CONFIG.factors.forEach(function (f) {
+      var note = noteOf(f.tipNote);
+      if (note && Array.isArray(day.factors) && day.factors.indexOf(f.id) >= 0) out.push({ id: f.card || null, name: f.label, tip: '', note: note });
+    });
+    return out;
+  }
+
+  /* ---- 見本データ（?demo）。今日から45日さかのぼって、決まった並びで作る（乱数は使わない） ---- */
+  function demoData(today) {
+    var data = emptyData(), N = 45;
+    var H = { 3: 2, 4: 1, 9: 3, 14: 1, 19: 2, 20: 2, 25: 3, 30: 1, 34: 2, 39: 2, 43: 1 };            // 頭痛の強さ（何日目か: 強さ）
+    var ON = { 3: 'morning', 9: 'sleep', 14: 'evening', 19: 'morning', 25: 'noon', 30: 'evening', 34: 'morning', 39: 'night', 43: 'noon' };
+    var ALC = { 2: 3, 8: 2, 13: 2, 18: 4, 24: 3, 28: 1, 33: 2, 37: 1, 41: 2 };                        // お酒（次の日に頭痛が重なる日をやや多めに）
+    var SKIP = { 3: 'b', 9: 'l', 12: 'b', 19: 'b', 23: 'l', 30: 'b', 32: 'b', 39: 'l', 41: 'b' };     // 食事を抜いた
+    var LATE = { 2: 'd', 15: 'l', 18: 'd', 22: 'd', 27: 'd', 36: 'd' };                               // 食事が遅かった
+    var FOODS = {
+      chocolate: [0, 6, 11, 14, 16, 22, 27, 29, 31, 36, 38, 40, 43],                                  // チョコレート（重なりは少なめ）
+      cheese: [7, 15, 28, 37], citrus: [1, 12, 17, 20, 33, 42], meat: [4, 10, 18, 26, 35], cold: [5, 21]
+    };
+    var CRAVE = [8, 11, 14, 24, 36, 43];
+    var FACT = { 6: ['sleep_long'], 9: ['sleep_short', 'otc_caffeine'], 19: ['period'], 20: ['period'], 21: ['period'], 25: ['otc_caffeine'], 27: ['stress'], 34: ['stress'] };
+    var ENERGY = { 23: 1, 37: 1 }, COLA = { 6: 1, 20: 1 };
+    var MEMO = { 2: '友人と食事', 9: '朝から雨', 18: '会社の集まり', 30: '朝は時間がなかった', 41: '早く寝た' };
+    var OTHER = { 18: '焼き鳥', 33: '赤ワイン' };
+    var COFFEE = [2, 1, 2, 2, 1, 3, 1], TEA = [1, 2, 0, 1, 1, 0, 2], WATER = [5, 4, 6, 5, 3, 6, 4];
+    for (var i = 0; i < N; i++) {
+      var d = emptyDay(), date = Kit.addDays(today, i - (N - 1));
+      d.headache = has(H, i) ? H[i] : 0;
+      if (has(ON, i)) d.onset = ON[i];
+      d.meals = { b: 'ate', l: 'ate', d: 'ate' };
+      if (has(SKIP, i)) d.meals[SKIP[i]] = 'skipped';
+      if (has(LATE, i)) d.meals[LATE[i]] = 'late';
+      if (COFFEE[i % 7]) d.drinks.coffee = COFFEE[i % 7];
+      if (TEA[i % 7]) d.drinks.tea = TEA[i % 7];
+      d.drinks.water = WATER[i % 7];
+      if (has(ALC, i)) d.drinks.alcohol = ALC[i];
+      if (has(ENERGY, i)) d.drinks.energy = ENERGY[i];
+      if (has(COLA, i)) d.drinks.cola = COLA[i];
+      Object.keys(FOODS).forEach(function (id) { if (FOODS[id].indexOf(i) >= 0) d.foods.push(id); });
+      if (CRAVE.indexOf(i) >= 0) d.craving = true;
+      if (has(FACT, i)) d.factors = FACT[i].slice();
+      if (has(MEMO, i)) d.memo = MEMO[i];
+      if (has(OTHER, i)) d.other = OTHER[i];
+      if (i === N - 1) { d.meals = { b: 'ate', l: null, d: null }; d.drinks = { coffee: 1, water: 2 }; d.foods = []; d.craving = false; }
+      data.days[date] = cleanDay(d);
+    }
+    return data;
+  }
+
+  return {
+    has: has, isObj: isObj, fmt: fmt, safeId: safeId, cleanLine: cleanLine, cleanMemo: cleanMemo, findById: findById,
+    minDate: MIN_DATE, maxDate: MAX_DATE, validDate: validDate, keep: KEEP,
+    emptyDay: emptyDay, emptyData: emptyData, cleanDay: cleanDay, dayHasContent: dayHasContent, sameDay: sameDay,
+    migrate: migrate, validate: validate, countDays: countDays,
+    settingsOf: settingsOf, isOn: isOn, drinkList: drinkList, foodList: foodList, foodName: foodName,
+    nextCustomId: nextCustomId, newCustomFood: newCustomFood, removeCustomFood: removeCustomFood,
+    caffeineRaw: caffeineRaw, roundCaffeine: roundCaffeine, caffeineMg: caffeineMg, drinkCount: drinkCount,
+    hRecorded: hRecorded, hasHeadache: hasHeadache, isOnset: isOnset, mealsRecorded: mealsRecorded,
+    reviewItems: reviewItems, review: review, factorList: factorList, tipEntries: tipEntries,
+    headacheText: headacheText, mealsText: mealsText, itemsText: itemsText, factorsText: factorsText, memoText: memoText,
+    monthRows: monthRows, monthSummary: monthSummary, csvRows: csvRows, demoData: demoData
+  };
+})();
+/* ===== LOGIC:END ===== */
+
+/* ここから画面のコード */
+(function () {
+  'use strict';
+  var el = Kit.el, $ = Kit.$, U = CONFIG.ui, F = Logic.fmt;
+
+  /* ---- 保存（?demo のときは、見本データをメモリの上だけで使い、保存しない） ---- */
+  var storeOpt = {
+    appId: CONFIG.appId, version: 1,
+    empty: Logic.emptyData,
+    demo: function () { return Logic.demoData(Kit.today()); },
+    migrate: Logic.migrate
+  };
+  var store = Kit.createStore(storeOpt);
+  /* 保存データを読み直す（ほかのタブ・画面で保存された分を取りこむ）。中身が変わっていたら true を返す。
+     このアプリは、保存のたびに全部の記録を書きこむ。読み直さないと、古いまま開いていた画面からの保存で、
+     あとから別の画面で付けた記録が消えてしまう。
+     ・?demo のときは何もしない（見本はメモリの上だけにある）。
+     ・保存先が同じものと確かめられたとき（「最初に使った日時」が同じとき）だけ、読み直した内容に入れかえる。
+       ブラウザのデータが外から消されたときや、保存できない設定のときは、いま画面にある記録をそのまま使う。 */
+  var metaApart = false;
+  function reloadStore() {
+    if (Kit.isDemo) return false;
+    var fresh = Kit.createStore(storeOpt);
+    /* 食いちがい（データが外から消されたあとなど）を見つけたら印を付ける。次に保存が成功したときに meta もそろえる（change() の中） */
+    if (!fresh.meta || !store.meta || !store.meta.firstUseAt || fresh.meta.firstUseAt !== store.meta.firstUseAt) { metaApart = true; return false; }
+    var changed = JSON.stringify(fresh.data) !== JSON.stringify(store.data);
+    store.data = fresh.data; store.meta = fresh.meta;
+    return changed;
+  }
+
+  /* ---- 画面の状態 ---- */
+  var state = {
+    date: Kit.today(),       // 「きょう」の画面で開いている日
+    draft: Logic.emptyDay(), // 入力中の内容（「保存する」を押すまで、保存データには入らない）
+    dirty: false,            // 入力中の内容が、保存データと違うか
+    range: CONFIG.review.defaultRange,
+    month: Kit.ymOf(Kit.today()),
+    lastToday: Kit.today(),  // 最後に確かめた「きょう」の日付（夜中をまたいだことを知るため）
+    hiddenAt: 0,             // アプリを離れた時刻（長く離れたら、前の日を開いていても「きょう」に戻す）
+    tabs: null
+  };
+  var R = {};                // 「きょう」の画面の部品（あとで書きかえるもの）
+
+  function settings() { return Logic.settingsOf(store.data); }
+  function savedDay(date) { return Logic.has(store.data.days, date) ? store.data.days[date] : null; }
+  function loadDraft(date) {
+    state.date = date; state.draft = Logic.cleanDay(savedDay(date)); state.dirty = false;
+  }
+  /* 保存データを書きかえる。先に保存データを読み直し、その上に今回の変更（fn）だけを当てて保存する。
+     保存できなかったときは、書きかえる前に戻す（画面と保存データを食い違わせない） */
+  function change(fn) {
+    reloadStore();
+    var snap = JSON.stringify(store.data);
+    fn();
+    if (store.save()) {
+      if (metaApart) { store.saveMeta(); metaApart = false; }   /* 保存先の data と meta を、画面のものにそろえる（このあとも読み直しが働くように） */
+      return true;
+    }
+    store.data = JSON.parse(snap);
+    return false;
+  }
+  function lockIcon() {
+    return Kit.svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+      Kit.svg('rect', { x: 5, y: 11, width: 14, height: 9, rx: 2 }), Kit.svg('path', { d: 'M8 11V8a4 4 0 0 1 8 0v3' }));
+  }
+  function card(title, optional) {
+    var h = el('h3', null, title, optional ? el('span', { class: 'opt' }, '（' + U.optional + '）') : null);
+    var c = el('div', { class: 'card' }, h);
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) c.appendChild(arguments[i]);
+    return c;
+  }
+  /* 1つ選ぶボタンの並び。required でなければ、選んだものをもう一度押すと選択が外れる */
+  function seg(options, value, opt) {
+    var box = el('div', { class: 'seg' + (opt.cls ? ' ' + opt.cls : ''), role: 'radiogroup', 'aria-label': opt.label });
+    var cur = value;
+    var btns = options.map(function (o) {
+      var b = el('button', { type: 'button', role: 'radio', 'aria-checked': 'false', onclick: function () {
+        var nv = (cur === o.value && !opt.required) ? null : o.value;
+        if (nv === cur) return;
+        set(nv); opt.onChange(nv);
+      } }, o.text);
+      box.appendChild(b);
+      return b;
+    });
+    function set(v) { cur = v; btns.forEach(function (b, i) { b.setAttribute('aria-checked', options[i].value === v ? 'true' : 'false'); }); }
+    set(value);
+    return { node: box, set: set };
+  }
+
+  /* ================= きょう ================= */
+  function markDirty() {
+    state.dirty = !Logic.sameDay(state.draft, savedDay(state.date));
+    refreshStatus();
+  }
+  function refreshStatus() {
+    if (!R.status) return;
+    var saved = !!savedDay(state.date);
+    R.status.textContent = state.dirty ? U.statusDirty : (saved ? U.statusSaved : U.statusNew);
+    R.status.className = 'status-line' + (state.dirty ? ' is-dirty' : '');
+    R.saveNote.textContent = state.dirty ? U.statusDirtyShort : (saved ? U.statusSavedShort : '');
+    R.saveNote.className = 'save-note' + (state.dirty ? ' is-dirty' : '');
+    R.revert.hidden = !state.dirty;
+    R.del.hidden = !saved;
+    if (R.bar) R.bar.hidden = !state.dirty;
+  }
+  function refreshCaffeine() {
+    if (R.caf) R.caf.textContent = F(CONFIG.caffeine.totalText, { mg: Logic.caffeineMg(state.draft) });
+  }
+  function cardVisible(id) {
+    var t = Logic.findById(CONFIG.topicCards, id); if (t) return t.showCard !== false;
+    var f = Logic.findById(CONFIG.foods, id); if (f) return f.showCard === true;
+    var x = Logic.findById(CONFIG.extraCards, id); return !!(x && x.show === true);
+  }
+  /* きょう選んだものの「ひとこと」（何を出すかは Logic.tipEntries が決める）。注意書き（note）のあるものは、はじめから開いて出す */
+  function refreshTips() {
+    if (!R.tips) return;
+    var list = Logic.tipEntries(state.draft), box = Kit.clear(R.tips);
+    if (!list.length) { box.hidden = true; return; }
+    box.hidden = false;
+    box.appendChild(el('h3', { class: 'sec' }, U.tipsTitle));
+    box.appendChild(el('p', { class: 'lead' }, U.tipsLead));
+    list.forEach(function (t) {
+      box.appendChild(el('details', { class: 'acc', open: !!t.note }, el('summary', null, t.name),
+        el('div', { class: 'acc-body stack' },
+          t.note ? el('p', { class: 'note warn' }, t.note) : null,
+          t.tip ? el('p', null, t.tip) : null,
+          t.id && cardVisible(t.id) ? el('button', { type: 'button', class: 'btn', onclick: function () { openGuide(t.id); } }, U.more) : null)));
+    });
+  }
+  function refreshOnset() {
+    if (!R.onsetBox) return;
+    R.onsetBox.hidden = !(state.draft.headache > 0);
+  }
+
+  function buildToday() {
+    var root = Kit.clear($('#v-today')), today = Kit.today(), isToday = state.date === today, st = settings(), d = state.draft;
+    R = {};
+
+    /* 日付の切り替え */
+    var showYear = state.date.slice(0, 4) !== today.slice(0, 4);
+    root.appendChild(el('div', { class: 'pager' },
+      el('button', { type: 'button', class: 'icon-btn', 'aria-label': U.prevDay, disabled: state.date <= Logic.minDate, onclick: function () { goDate(Kit.addDays(state.date, -1)); } }, '＜'),
+      R.cur = el('h2', { class: 'cur', tabindex: '-1' }, Kit.jpDate(state.date, showYear), isToday ? el('span', { class: 'cur-sub' }, U.todayBadge) : null),
+      el('button', { type: 'button', class: 'icon-btn', 'aria-label': U.nextDay, disabled: isToday, onclick: function () { goDate(Kit.addDays(state.date, 1)); } }, '＞')));
+    R.status = el('p', { class: 'status-line', role: 'status' });
+    root.appendChild(R.status);
+    /* きょう以外の日を開いているときは、色つきの枠で知らせる（前の日の記録を、きょうの分とまちがえて書きかえないように） */
+    if (!isToday) root.appendChild(el('div', { class: 'note warn gap-b' },
+      el('p', null, el('strong', null, F(U.notToday, { date: Kit.jpDate(state.date, showYear) }))),
+      el('button', { type: 'button', class: 'btn btn-block gap-t', onclick: function () { goDate(Kit.today()); } }, U.backToToday)));
+    R.dateIn = el('input', { type: 'date', min: Logic.minDate, max: today, value: state.date, 'aria-label': U.pickDate, onchange: function () {
+      var v = R.dateIn.value;
+      if (!Kit.isYmd(v)) { R.dateIn.value = state.date; return; }
+      if (v > Kit.today()) { Kit.toast(U.futureDate, 4500); R.dateIn.value = state.date; return; }
+      if (v < Logic.minDate) { Kit.toast(F(U.tooOldDate, { date: Kit.jpDate(Logic.minDate, true) }), 4500); R.dateIn.value = state.date; return; }
+      goDate(v);
+    } });
+    root.appendChild(el('details', { class: 'acc' }, el('summary', null, U.pickDate), el('div', { class: 'acc-body' }, R.dateIn)));
+    root.appendChild(el('p', { class: 'privacy-line' }, lockIcon(), el('span', null, U.privacyLine)));
+
+    /* 月に1回ほどの、書き出しのおすすめ */
+    if (Kit.backupDue(store, Logic.countDays(store.data) > 0)) {
+      var nudge = el('div', { class: 'note warn gap-b' }, el('strong', null, U.backupTitle), el('p', null, U.backupBody),
+        el('div', { class: 'row gap-t' },
+          el('button', { type: 'button', class: 'btn btn-primary', onclick: function () { Kit.backupNudged(store); Kit.exportJson(store, CONFIG.exportName); nudge.remove(); Kit.toast(U.exported); } }, U.backupDo),
+          el('button', { type: 'button', class: 'btn btn-quiet', onclick: function () { Kit.backupNudged(store); nudge.remove(); } }, U.backupLater)));
+      root.appendChild(nudge);
+    }
+
+    /* 頭痛 */
+    var levels = CONFIG.headache.levels;
+    var hSeg = seg(levels.map(function (l) { return { value: l.v, text: l.label }; }), d.headache, { cls: 'cols2', label: U.headacheTitle, onChange: function (v) {
+      state.draft.headache = v;
+      if (!(v > 0)) { state.draft.onset = null; oSeg.set(null); }
+      refreshOnset(); markDirty();
+    } });
+    var oSeg = seg(CONFIG.headache.onset.map(function (o) { return { value: o.id, text: o.label }; }), d.onset, { cls: 'cols2', label: U.onsetLabel, onChange: function (v) { state.draft.onset = v; markDirty(); } });
+    R.onsetBox = el('div', null, el('p', { class: 'group-label' }, U.onsetLabel), oSeg.node);
+    var legend = el('ul', { class: 'plain small' });
+    levels.forEach(function (l) { if (l.desc) legend.appendChild(el('li', null, l.label + '：' + l.desc)); });
+    root.appendChild(card(U.headacheTitle, false, el('p', { class: 'lead' }, U.headacheLead), hSeg.node, legend, R.onsetBox));
+
+    /* 食事 */
+    var mealCard = card(U.mealsTitle, false, el('p', { class: 'lead' }, U.mealsLead));
+    CONFIG.meals.list.forEach(function (m) {
+      var s = seg(CONFIG.meals.states.map(function (x) { return { value: x.id, text: x.label }; }), d.meals[m.id], { label: m.label, onChange: function (v) { state.draft.meals[m.id] = v; refreshTips(); markDirty(); } });
+      mealCard.appendChild(el('div', { class: 'meal-row' }, el('p', { class: 'group-label' }, m.label), s.node));
+    });
+    root.appendChild(mealCard);
+
+    /* 飲みもの */
+    var drinkCard = card(U.drinksTitle, false, el('p', { class: 'lead' }, U.drinksLead));
+    Logic.drinkList(st, d.drinks).forEach(function (x) {
+      var val = el('span', { class: 'val', role: 'status' });
+      var minus = el('button', { type: 'button', class: 'icon-btn', 'aria-label': F(U.minus, { name: x.name }), onclick: function () { step(-1); } }, '−');
+      var plus = el('button', { type: 'button', class: 'icon-btn', 'aria-label': F(U.plus, { name: x.name }), onclick: function () { step(1); } }, '＋');
+      function show() {
+        var n = Logic.drinkCount(state.draft, x.id);
+        Kit.clear(val); val.appendChild(document.createTextNode(String(n))); val.appendChild(el('small', null, x.unit));
+        minus.disabled = n <= 0; plus.disabled = n >= CONFIG.limits.countMax;
+      }
+      function step(k) {
+        /* 上限（CONFIG.limits.countMax）は「＋」で増やすときだけ見る。前の記録が上限より多くても、「−」は1つずつ減らす */
+        var now = Logic.drinkCount(state.draft, x.id);
+        var n = k > 0 ? Math.max(now, Math.min(CONFIG.limits.countMax, now + k)) : Math.max(0, now + k);
+        if (n > 0) state.draft.drinks[x.id] = n; else delete state.draft.drinks[x.id];
+        show(); refreshCaffeine(); refreshTips(); markDirty();
+      }
+      show();
+      drinkCard.appendChild(el('div', { class: 'cnt' },
+        el('span', { class: 'nm' }, x.name), el('div', { class: 'ctl' }, minus, val, plus), el('span', { class: 'ex' }, x.cup)));
+    });
+    R.caf = el('b', null);
+    drinkCard.appendChild(el('div', { class: 'caf-total' }, el('span', null, CONFIG.caffeine.totalLabel + '：'), R.caf,
+      el('p', { class: 'small' }, CONFIG.caffeine.totalHint)));
+    drinkCard.appendChild(el('p', { class: 'small gap-t' }, CONFIG.caffeine.cupHint));
+    root.appendChild(drinkCard);
+
+    /* 食べたもの */
+    var picks = el('div', { class: 'picks' });
+    Logic.foodList(st, d.foods).forEach(function (f) {
+      var b = el('button', { type: 'button', 'aria-pressed': d.foods.indexOf(f.id) >= 0 ? 'true' : 'false', onclick: function () {
+        var i = state.draft.foods.indexOf(f.id);
+        if (i >= 0) state.draft.foods.splice(i, 1); else state.draft.foods.push(f.id);
+        b.setAttribute('aria-pressed', i >= 0 ? 'false' : 'true');
+        refreshTips(); markDirty();
+      } }, el('span', { class: 'txt' }, el('span', { class: 'nm' }, f.name), f.examples ? el('span', { class: 'ex' }, f.examples) : null));
+      picks.appendChild(b);
+    });
+    R.other = el('input', { type: 'text', maxlength: CONFIG.limits.otherChars, value: d.other, placeholder: U.otherPlaceholder, autocomplete: 'off', oninput: function () { state.draft.other = R.other.value; markDirty(); } });
+    root.appendChild(card(U.foodsTitle, false, el('p', { class: 'lead' }, U.foodsLead), picks,
+      el('label', { class: 'field gap-t' }, el('span', { class: 'label' }, U.otherLabel), R.other)));
+
+    /* 甘いものが無性に食べたくなった（片頭痛の前ぶれのことがある） */
+    var crave = el('button', { type: 'button', 'aria-pressed': d.craving ? 'true' : 'false', onclick: function () {
+      state.draft.craving = !state.draft.craving;
+      crave.setAttribute('aria-pressed', state.draft.craving ? 'true' : 'false'); markDirty();
+    } }, el('span', { class: 'txt' }, el('span', { class: 'nm' }, CONFIG.craving.label), el('span', { class: 'ex' }, CONFIG.craving.hint)));
+    root.appendChild(card(U.cravingTitle, false, el('div', { class: 'picks' }, crave)));
+
+    /* ほかに重なったこと */
+    var chips = el('div', { class: 'chips' }), factorCard = card(U.factorsTitle, true, chips);
+    Logic.factorList(d).forEach(function (f) {
+      var b = el('button', { type: 'button', 'aria-pressed': d.factors.indexOf(f.id) >= 0 ? 'true' : 'false', onclick: function () {
+        var i = state.draft.factors.indexOf(f.id);
+        if (i >= 0) state.draft.factors.splice(i, 1); else state.draft.factors.push(f.id);
+        b.setAttribute('aria-pressed', i >= 0 ? 'false' : 'true'); refreshTips(); markDirty();
+      } }, f.label);
+      chips.appendChild(b);
+      if (f.hint) factorCard.appendChild(el('p', { class: 'chip-hint' }, f.hint));
+    });
+    root.appendChild(factorCard);
+
+    /* メモ */
+    R.memo = el('textarea', { maxlength: CONFIG.limits.memoChars, placeholder: U.memoPlaceholder, 'aria-label': U.memoTitle, oninput: function () { state.draft.memo = R.memo.value; markDirty(); } });
+    R.memo.value = d.memo;
+    root.appendChild(card(U.memoTitle, true, R.memo));
+
+    /* 保存 */
+    R.saveNote = el('p', { class: 'save-note' });
+    R.revert = el('button', { type: 'button', class: 'btn btn-quiet btn-block', onclick: revertDay }, U.revert);
+    R.del = el('button', { type: 'button', class: 'btn btn-danger btn-block', onclick: deleteDay }, U.del);
+    root.appendChild(el('div', { class: 'save-area' }, R.saveNote,
+      el('button', { type: 'button', class: 'btn btn-primary btn-block btn-big', onclick: function () { saveDay(); } }, U.save),
+      el('div', { class: 'stack gap-t' }, R.revert, R.del)));
+
+    /* 選んだものの ひとこと */
+    R.tips = el('div', { class: 'tips' });
+    root.appendChild(R.tips);
+
+    /* 保存していない入力があるあいだ、下のタブのすぐ上に出しておく帯（いちばん下まで送らなくても保存できるように） */
+    R.bar = el('div', { class: 'save-bar no-print' }, el('span', { class: 'grow' }, U.statusDirtyShort),
+      el('button', { type: 'button', class: 'btn btn-primary', onclick: function () { saveDay(); } }, U.save));
+    root.appendChild(R.bar);
+
+    refreshOnset(); refreshCaffeine(); refreshTips(); refreshStatus();
+  }
+
+  function saveDay() {
+    var rec = Logic.cleanDay(state.draft), had = !!savedDay(state.date), date = state.date;
+    if (!Logic.dayHasContent(rec)) { Kit.toast(had ? U.emptySaveExisting : U.emptySave, 6000); return false; }
+    if (!change(function () { store.data.days[date] = rec; })) return false;
+    state.draft = Logic.cleanDay(rec); state.dirty = false;
+    if (R.other) R.other.value = state.draft.other;
+    if (R.memo) R.memo.value = state.draft.memo;
+    refreshStatus();
+    if (rec.headache == null) Kit.toast(U.savedNoHeadache, 6000); else Kit.toast(U.saved);
+    return true;
+  }
+  /* 入力を元に戻す。保存していない入力が全部消えるので、先に確かめる */
+  function revertDay() {
+    var date = state.date;
+    Kit.confirm({ title: U.revertTitle, body: F(U.revertBody, { date: Kit.jpDate(date) }), ok: U.revertOk, cancel: U.cancel }).then(function (yes) {
+      if (!yes || state.date !== date) return;
+      loadDraft(date); buildToday(); Kit.toast(U.reverted);
+    });
+  }
+  function deleteDay() {
+    var date = state.date;
+    Kit.confirm({ title: U.delTitle, body: F(U.delBody, { date: Kit.jpDate(date, true) }), ok: U.delOk, cancel: U.cancel, danger: true }).then(function (yes) {
+      if (!yes) return;
+      if (!change(function () { delete store.data.days[date]; })) return;
+      loadDraft(date); buildToday(); Kit.toast(U.deleted);
+    });
+  }
+  /* 日付を切りかえる。保存していない入力があるときは、先に確かめる（別の日に書きこまれないように） */
+  function goDate(nd) {
+    if (!Kit.isYmd(nd) || nd === state.date) return;
+    if (nd > Kit.today()) { Kit.toast(U.futureDate, 4500); return; }
+    if (nd < Logic.minDate) { Kit.toast(F(U.tooOldDate, { date: Kit.jpDate(Logic.minDate, true) }), 4500); return; }
+    function move() { loadDraft(nd); buildToday(); window.scrollTo(0, 0); if (R.cur && R.cur.focus) R.cur.focus(); }
+    if (!state.dirty) { move(); return; }
+    /* 選べるのは3つ：保存して移る／保存しないで移る／移らない。
+       「保存しないで移る」は説明の中のボタン。押すと、「移らない」と同じ閉じ方でダイアログを閉じてから、保存せずに移る */
+    var discard = false;
+    var body = el('div', { class: 'stack' }, el('p', null, F(U.moveBody, { date: Kit.jpDate(state.date) })),
+      el('button', { type: 'button', class: 'btn btn-block', onclick: function () {
+        var c = $('.dialog .actions .btn-quiet');
+        if (!c) return;
+        discard = true; c.click();
+      } }, U.moveDiscard),
+      el('p', { class: 'small' }, U.moveDiscardNote));
+    Kit.confirm({ title: U.moveTitle, body: body, ok: U.moveOk, cancel: U.moveCancel }).then(function (yes) {
+      if (yes && saveDay()) { move(); return; }
+      if (!yes && discard) { move(); Kit.toast(U.moveDiscarded); return; }
+      if (R.dateIn) R.dateIn.value = state.date;
+    });
+  }
+  /* 日付が変わっていたら（夜中をまたいだら）true を返す。
+     保存していない入力がなければ、新しい「きょう」を開く（前の日を開いていたときも）。
+     入力中のものがあるときは、その日を開いたままにする（その日の記録として保存される） */
+  function syncToday() {
+    var t = Kit.today();
+    if (t === state.lastToday) return false;
+    state.lastToday = t;
+    if (!state.dirty) loadDraft(t);
+    return true;
+  }
+  /* いま開いている画面を作り直す */
+  function refreshView() {
+    var name = state.tabs ? state.tabs.current() : null;
+    if (name === 'today') {
+      /* 文字を打っている途中で作り直したときは、同じ欄にフォーカスを戻す */
+      var typing = document.activeElement === R.memo ? 'memo' : (document.activeElement === R.other ? 'other' : '');
+      buildToday();
+      if (typing && R[typing] && R[typing].focus) R[typing].focus();
+    }
+    else if (name === 'review') renderReview();
+    else if (name === 'doctor') renderDoctor();
+    else if (name === 'settings') renderSettings();
+  }
+  /* アプリに戻ってきたとき・日付が変わったときに呼ぶ。awayMs は、アプリを離れていた時間（ミリ秒）
+     (1) 保存データを読み直す（ほかのタブで保存された分を取りこむ）
+     (2) 日付が変わっていたら、きょうに合わせる
+     (3) 前の日を開いたまま長く離れていたら、きょうに戻す（保存していない入力があるときは、そのまま） */
+  function resume(awayMs) {
+    var changed = reloadStore(), dayChanged = syncToday(), backed = false, t = Kit.today();
+    if (state.dirty) {
+      if (changed) state.dirty = !Logic.sameDay(state.draft, savedDay(state.date));
+    } else if (state.date !== t && awayMs >= (CONFIG.limits.backToTodayMinutes || 30) * 60000) {
+      loadDraft(t); backed = true;
+    } else if (changed) loadDraft(state.date);
+    if (!changed && !dayChanged && !backed) return;
+    refreshView();
+    if (!state.tabs || state.tabs.current() !== 'today') return;
+    if (dayChanged && state.date !== t) Kit.toast(F(U.dayChangedStay, { date: Kit.jpDate(state.date) }), 6000);
+    else if (backed) Kit.toast(F(U.backedToToday, { date: Kit.jpDate(t) }), 4000);
+    else if (dayChanged && awayMs === 0) Kit.toast(F(U.dayChangedMoved, { date: Kit.jpDate(t) }), 4000);
+  }
+
+  /* ================= ふりかえり ================= */
+  function bar(hit, n, cls) {
+    var w = n > 0 ? Math.round(hit * 1000 / n) / 10 : 0;
+    return Kit.svg('svg', { class: 'bar', viewBox: '0 0 100 8', preserveAspectRatio: 'none', role: 'img', 'aria-label': F(U.barLabel, { n: n, hit: hit }) },
+      Kit.svg('rect', { class: 'bg', x: 0, y: 0, width: 100, height: 8 }),
+      Kit.svg('rect', { class: cls, x: 0, y: 0, width: w, height: 8 }));
+  }
+  function hitPhrase(w) { return w <= 0 ? U.hitPhrase0 : (w === 1 ? U.hitPhrase1 : F(U.hitPhraseN, { n: w })); }
+  function cmpLine(label, n, hit, w) {
+    return el('p', { class: 'ln' }, label + ' ', el('b', null, n + U.unitDays), ' → ' + hitPhrase(w) + ' ', el('b', null, hit + U.unitDays));
+  }
+  function cmpBlock(r, w) {
+    return el('div', { class: 'cmp' }, el('h4', null, r.name),
+      cmpLine(r.yes, r.exposed, r.exposedHit, w), bar(r.exposedHit, r.exposed, 'a'),
+      cmpLine(r.no, r.unexposed, r.unexposedHit, w), bar(r.unexposedHit, r.unexposed, 'b'),
+      r.overlap > 0 ? el('p', { class: 'sub' }, F(U.overlap, { n: r.overlap })) : null,
+      r.note ? el('p', { class: 'sub' }, r.note) : null);
+  }
+  /* focusRange が true なら、作り直したあと、選んである「見る期間」のボタンにフォーカスを戻す（キーボード・読み上げで、位置を見失わないように） */
+  function renderReview(focusRange) {
+    var root = Kit.clear($('#v-review')), RV = CONFIG.review;
+    root.appendChild(el('p', { class: 'note gap-b' }, RV.lead));
+    if (Logic.countDays(store.data) === 0) {
+      root.appendChild(el('div', { class: 'card pale' }, el('h3', null, U.reviewEmptyTitle), el('p', null, U.reviewEmptyBody),
+        el('button', { type: 'button', class: 'btn btn-primary btn-block gap-t', onclick: function () { state.tabs.show('today'); } }, U.goToday)));
+      return;
+    }
+    var def = Logic.findById(RV.ranges, state.range) || RV.ranges[0];
+    var r = Logic.review(store.data, Kit.today(), def.days), w = r.windowDays;
+    root.appendChild(el('p', { class: 'group-label' }, U.rangeLabel));
+    var rangeSeg = seg(RV.ranges.map(function (x) { return { value: x.id, text: x.label }; }), def.id, { label: U.rangeLabel, required: true, onChange: function (v) { state.range = v; renderReview(true); } }).node;
+    root.appendChild(rangeSeg);
+    if (focusRange === true) { var cur = rangeSeg.querySelector('[aria-checked="true"]'); if (cur && cur.focus) cur.focus(); }
+    root.appendChild(el('p', { class: 'small center gap-t' }, F(U.periodText, { from: Kit.jpDate(r.from, true), to: Kit.jpDate(r.to, true) })));
+    root.appendChild(el('div', { class: 'stats gap-b' },
+      el('div', { class: 'stat' }, el('div', { class: 'k' }, U.statRecorded), el('div', { class: 'v' }, String(r.recorded), el('small', null, U.unitDays))),
+      el('div', { class: 'stat' }, el('div', { class: 'k' }, U.statHeadache), el('div', { class: 'v' }, String(r.headacheDays), el('small', null, U.unitDays)))));
+    /* 1日おきの記録などでは、くらべられる日が少なくなる。その数を出しておく */
+    if (r.ready && w > 0) root.appendChild(el('p', { class: 'small center gap-b' }, F(U.evaluable, { n: r.evaluable })));
+
+    if (!r.ready) {
+      var have = r.totalRecorded, min = RV.minDays;
+      root.appendChild(el('div', { class: 'card pale' }, el('h3', null, F(U.needDaysTitle, { n: r.needDays })),
+        el('p', null, F(U.needDaysBody, { min: min, have: have })),
+        Kit.svg('svg', { class: 'bar gap-t', viewBox: '0 0 100 8', preserveAspectRatio: 'none', role: 'img', 'aria-label': F(U.progressLabel, { min: min, have: have }) },
+          Kit.svg('rect', { class: 'bg', x: 0, y: 0, width: 100, height: 8 }),
+          Kit.svg('rect', { class: 'a', x: 0, y: 0, width: Math.min(100, Math.round(have * 100 / min)), height: 8 })),
+        el('p', { class: 'small center' }, F(U.progressLabel, { min: min, have: have }))));
+      root.appendChild(el('p', { class: 'small' }, RV.method));
+      return;
+    }
+    /* くらべられた項目が1つもないときは、「多めの項目は見当たりません」とは言わない（重なりがなかった、と読めてしまうため） */
+    if (r.compared === 0) {
+      root.appendChild(el('div', { class: 'card pale' }, el('h3', null, U.noCompareTitle), el('p', null, F(U.noCompareBody, { min: RV.minExposed }))));
+    } else {
+      root.appendChild(el('h3', { class: 'sec' }, U.topTitle));
+      if (!r.top.length) root.appendChild(el('p', { class: 'lead' }, U.topNone));
+      r.top.forEach(function (x) { root.appendChild(cmpBlock(x, w)); });
+    }
+    if (r.others.length) {
+      var ob = el('div', { class: 'acc-body' });
+      r.others.forEach(function (x) { ob.appendChild(cmpBlock(x, w)); });
+      root.appendChild(el('details', { class: 'acc' }, el('summary', null, F(U.othersTitle, { n: r.others.length })), ob));
+    }
+    if (r.pending.length) {
+      var ul = el('ul', { class: 'plain' });
+      r.pending.forEach(function (x) {
+        var msg = x.needExposed > 0 ? F(U.needExposed, { yes: x.yes, n: x.needExposed }) : F(U.daily, { no: x.no, n: x.needUnexposed });
+        ul.appendChild(el('li', null, el('strong', null, x.name), '：' + msg));
+      });
+      root.appendChild(el('details', { class: 'acc' }, el('summary', null, F(U.pendingTitle, { n: r.pending.length })),
+        el('div', { class: 'acc-body' }, el('p', { class: 'small' }, F(U.pendingLead, { min: RV.minExposed })), ul)));
+    }
+    root.appendChild(el('div', { class: 'note gap-t' }, el('strong', null, RV.nextStepTitle), el('p', null, RV.nextStep)));
+    root.appendChild(el('p', { class: 'small gap-t' }, RV.method));
+  }
+
+  /* ================= 読みもの ================= */
+  function evidenceText(c) {
+    var lv = CONFIG.evidenceLevels[c.evidence];
+    if (!CONFIG.showEvidence || !lv) return '';
+    return CONFIG.evidenceLabel + '：' + lv.mark + ' ' + (c.evidenceText || lv.label);
+  }
+  function sourceLines(keys) {
+    return (keys || []).map(function (k) { return Logic.has(CONFIG.sources, k) ? CONFIG.sources[k] : null; }).filter(Boolean);
+  }
+  function caffeineNotes(withTitle) {
+    var N = CONFIG.notes, box = el('div', { class: 'note warn gap-t' });
+    if (withTitle && N.caffeineTitle) box.appendChild(el('strong', null, N.caffeineTitle));
+    [N.caffeineEnergy, N.caffeineMedicine].forEach(function (t) { if (t) box.appendChild(el('p', null, t)); });
+    return box;
+  }
+  function guideCard(c) {
+    var body = el('div', { class: 'acc-body' });
+    if (c.examples) body.appendChild(el('p', { class: 'small' }, U.examplesLabel + '：' + c.examples));
+    if (c.said) { body.appendChild(el('h4', null, U.saidLabel)); body.appendChild(el('p', null, c.said)); }
+    if (c.known) {
+      body.appendChild(el('h4', null, U.knownLabel)); body.appendChild(el('p', null, c.known));
+      var ev = evidenceText(c); if (ev) body.appendChild(el('p', { class: 'ev' }, ev));
+    }
+    if (c.you) { body.appendChild(el('h4', null, U.youLabel)); body.appendChild(el('p', null, c.you)); }
+    if (c.showCaffeineNotes === true && (CONFIG.notes.caffeineEnergy || CONFIG.notes.caffeineMedicine)) body.appendChild(caffeineNotes(false));
+    var src = sourceLines(c.sources);
+    if (src.length) body.appendChild(el('p', { class: 'src' }, U.sourceLabel + '：' + src.join(' ／ ')));
+    return el('details', { class: 'acc', id: 'card-' + c.id }, el('summary', null, c.name), body);
+  }
+  function visibleCards() {
+    return CONFIG.topicCards.filter(function (c) { return c.showCard !== false; })
+      .concat(CONFIG.foods.filter(function (c) { return c.showCard === true; }))
+      .concat(CONFIG.extraCards.filter(function (c) { return c.show === true; }));
+  }
+  function renderGuide() {
+    var root = Kit.clear($('#v-guide'));
+    root.appendChild(el('p', { class: 'lead' }, U.guideLead));
+    var basics = el('div', { class: 'card pale' }, el('h3', null, U.basicsTitle));
+    var ol = el('ol', { class: 'steps' });
+    CONFIG.basics.forEach(function (b) {
+      ol.appendChild(el('li', null, el('strong', null, b.title), el('p', null, b.body), b.basis ? el('p', { class: 'small' }, U.basisLabel + '：' + b.basis) : null));
+    });
+    basics.appendChild(ol);
+    root.appendChild(basics);
+    if (CONFIG.notes.caffeineEnergy || CONFIG.notes.caffeineMedicine) root.appendChild(caffeineNotes(true));
+
+    root.appendChild(el('h3', { class: 'sec' }, U.cardsTitle));
+    root.appendChild(el('p', { class: 'lead' }, U.cardsLead));
+    var cards = visibleCards(), keys = [];
+    cards.forEach(function (c) { root.appendChild(guideCard(c)); (c.sources || []).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); }); });
+    if (CONFIG.showSupplementCard) {
+      var sb = el('div', { class: 'acc-body stack' });
+      CONFIG.supplement.lines.forEach(function (t) { sb.appendChild(el('p', null, t)); });
+      root.appendChild(el('details', { class: 'acc', id: 'card-supplement' }, el('summary', null, CONFIG.supplement.title), sb));
+      (CONFIG.supplement.sources || []).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+    }
+    if (CONFIG.showEvidence) root.appendChild(el('p', { class: 'small gap-t' }, CONFIG.evidenceNote));
+    var list = el('ul', { class: 'plain src' });
+    sourceLines(keys).forEach(function (t) { list.appendChild(el('li', null, t)); });
+    root.appendChild(el('details', { class: 'acc gap-t' }, el('summary', null, U.sourcesTitle), el('div', { class: 'acc-body' }, list)));
+  }
+  function openGuide(id) {
+    state.tabs.show('guide');
+    var d = document.getElementById('card-' + id);
+    if (!d) return;
+    d.open = true;
+    setTimeout(function () {
+      try { d.scrollIntoView({ block: 'start' }); } catch (e) { d.scrollIntoView(); }
+      var s = d.querySelector('summary'); if (s && s.focus) s.focus();
+    }, 80);
+  }
+
+  /* ================= 医師に見せる ================= */
+  function firstMonth() {
+    var keys = Object.keys(store.data.days).sort(), now = Kit.ymOf(Kit.today());
+    var f = keys.length ? Kit.ymOf(keys[0]) : now;
+    return f < now ? f : now;
+  }
+  function statTile(k, v, unit) { return el('div', { class: 'stat' }, el('div', { class: 'k' }, k), el('div', { class: 'v' }, String(v), el('small', null, unit))); }
+  /* focusMonth が true なら、作り直したあと、月の見出しにフォーカスを移す（月を切りかえたとき。読み上げで何月になったかが分かるように） */
+  function renderDoctor(focusMonth) {
+    var root = Kit.clear($('#v-doctor')), today = Kit.today(), nowYm = Kit.ymOf(today);
+    if (state.month > nowYm) state.month = nowYm;
+    var ym = state.month, sum = Logic.monthSummary(store.data, ym), S = U.docStats, C = U.docCols;
+    root.appendChild(el('p', { class: 'lead no-print' }, U.doctorLead));
+    var monthCur = el('div', { class: 'cur', tabindex: '-1' }, Kit.jpMonth(ym));
+    root.appendChild(el('div', { class: 'pager no-print' },
+      el('button', { type: 'button', class: 'icon-btn', 'aria-label': U.prevMonth, disabled: ym <= firstMonth(), onclick: function () { state.month = Kit.addMonths(ym, -1); renderDoctor(true); } }, '＜'),
+      monthCur,
+      el('button', { type: 'button', class: 'icon-btn', 'aria-label': U.nextMonth, disabled: ym >= nowYm, onclick: function () { state.month = Kit.addMonths(ym, 1); renderDoctor(true); } }, '＞')));
+    if (focusMonth === true && monthCur.focus) monthCur.focus();
+    if (sum.any === 0) {
+      root.appendChild(el('div', { class: 'card pale' }, el('p', null, U.monthEmpty),
+        el('button', { type: 'button', class: 'btn btn-primary btn-block gap-t', onclick: function () { state.tabs.show('today'); } }, U.goToday)));
+      return;
+    }
+    root.appendChild(el('div', { class: 'no-print gap-b' },
+      el('button', { type: 'button', class: 'btn btn-primary btn-block', onclick: function () { Kit.printView('doctor'); } }, U.print),
+      el('p', { class: 'small center' }, U.printHint)));
+
+    /* 印刷のときだけ出る見出しと、手書きの欄 */
+    root.appendChild(el('div', { class: 'print-only print-head' },
+      el('span', { class: 't' }, CONFIG.appName + '　' + Kit.jpMonth(ym)), el('span', { class: 'c' }, CONFIG.clinicName)));
+    root.appendChild(el('div', { class: 'print-only print-id' }, el('span', null, U.printName + '：'), el('span', null, U.printCard + '：')));
+
+    root.appendChild(el('div', { class: 'stats six gap-b' },
+      statTile(S.recorded, sum.any, U.unitDays), statTile(S.headache, sum.headache, U.unitDays), statTile(S.strong, sum.strong, U.unitDays),
+      statTile(S.skipped, sum.skipped, U.unitDays), statTile(S.alcohol, sum.alcohol, U.unitDays),
+      statTile(S.caffeine, sum.caffeineAvg == null ? '—' : sum.caffeineAvg, sum.caffeineAvg == null ? '' : 'mg')));
+
+    var tb = el('tbody');
+    Logic.monthRows(store.data, ym).forEach(function (r) {
+      if (!r.has) { tb.appendChild(el('tr', null, el('td', null, r.label), el('td', { class: 'none', colspan: 6 }, r.date > today ? '' : U.noRecord))); return; }
+      tb.appendChild(el('tr', null, el('td', null, r.label), el('td', null, r.headache), el('td', null, r.meals), el('td', null, el('div', { class: 'clip2' }, r.items)),
+        el('td', { class: 'n' }, r.caffeine == null ? '' : String(r.caffeine)), el('td', { class: 'n' }, r.water == null ? '' : String(r.water)), el('td', null, el('div', { class: 'clip2' }, r.memo))));
+    });
+    root.appendChild(el('p', { class: 'small no-print gap-b8' }, U.tableScroll));
+    root.appendChild(el('div', { class: 'table-wrap' }, el('table', { class: 'tbl doc' },
+      el('colgroup', null, el('col', { class: 'c1' }), el('col', { class: 'c2' }), el('col', { class: 'c3' }), el('col', { class: 'c4' }), el('col', { class: 'c5' }), el('col', { class: 'c6' }), el('col', { class: 'c7' })),
+      el('thead', null, el('tr', null, el('th', null, C.date), el('th', null, C.headache), el('th', null, C.meals), el('th', null, C.items), el('th', { class: 'n' }, C.caffeine), el('th', { class: 'n' }, C.water), el('th', null, C.memo))),
+      tb)));
+    var hl = CONFIG.headache.levels.map(function (l) { return l.mark + ' ' + l.label; }).join('、');
+    var ml = CONFIG.meals.states.map(function (s) { return s.mark + ' ' + s.label; }).join('、') + '、' + U.mealBlank + ' ' + U.mealBlankLabel;
+    root.appendChild(el('p', { class: 'small legend' }, F(U.docLegend, { headache: hl, meals: ml })));
+
+    /* ふりかえりの数 */
+    var end = ym === nowYm ? today : ym + '-' + Kit.pad2(Kit.daysInMonth(ym));
+    var rv = Logic.review(store.data, end, U.docReviewDays), rows = rv.top.concat(rv.others).slice(0, U.docReviewRows), RC = U.docReviewCols;
+    var box = el('div', { class: 'card doc-review' }, el('h3', null, F(U.docReviewTitle, { to: Kit.jpShort(end), days: U.docReviewDays })));
+    if (!rv.ready || !rows.length) box.appendChild(el('p', { class: 'small' }, U.docReviewNone));
+    else {
+      var rb = el('tbody');
+      rows.forEach(function (x) {
+        rb.appendChild(el('tr', null, el('td', null, x.name),
+          el('td', { 'data-label': RC.exposed }, F(U.docReviewCell, { n: x.exposed, hit: x.exposedHit })),
+          el('td', { 'data-label': RC.unexposed }, F(U.docReviewCell, { n: x.unexposed, hit: x.unexposedHit }))));
+      });
+      box.appendChild(el('div', { class: 'table-wrap' }, el('table', { class: 'tbl rev' },
+        el('thead', null, el('tr', null, el('th', null, RC.name), el('th', null, RC.exposed), el('th', null, RC.unexposed))), rb)));
+    }
+    box.appendChild(el('p', { class: 'small method' }, CONFIG.review.method));
+    root.appendChild(box);
+    root.appendChild(el('p', { class: 'print-only print-foot' }, CONFIG.notes.disclaimer));
+  }
+
+  /* ================= 設定 ================= */
+  var SV = {};               // 「設定」の折りたたみ（作り直しても、開いていたものは開いたままにする）
+  function renderSettings() {
+    var wasOpen = { items: !!(SV.items && SV.items.open), custom: !!(SV.custom && SV.custom.open) };
+    var root = Kit.clear($('#v-settings')), st = settings();
+    if (Kit.isDemo) root.appendChild(el('p', { class: 'note gap-b' }, U.demoNote));
+
+    /* 使い方 */
+    var steps = el('ol', { class: 'steps' });
+    U.howto.forEach(function (t) { steps.appendChild(el('li', null, t)); });
+    root.appendChild(card(U.howtoTitle, false, steps));
+
+    /* 記録する項目を選ぶ */
+    function sw(item) {
+      var inp = el('input', { type: 'checkbox', onchange: function () {
+        var on = inp.checked, id = item.id;
+        var ok = change(function () {
+          var s = settings();
+          if (on === (item.defaultOn !== false)) delete s.itemOn[id]; else s.itemOn[id] = on;
+        });
+        if (!ok) inp.checked = !on;
+      } });
+      inp.checked = Logic.isOn(st, item);
+      return el('label', { class: 'switch' }, el('span', null, item.name), inp);
+    }
+    var itemsBody = el('div', { class: 'acc-body' }, el('p', { class: 'small' }, U.itemsLead), el('p', { class: 'group-label' }, U.itemsDrinks));
+    CONFIG.drinks.forEach(function (x) { itemsBody.appendChild(sw(x)); });
+    itemsBody.appendChild(el('p', { class: 'group-label' }, U.itemsFoods));
+    CONFIG.foods.forEach(function (f) { itemsBody.appendChild(sw(f)); });
+    st.customFoods.forEach(function (c) { itemsBody.appendChild(sw({ id: c.id, name: c.name, defaultOn: true })); });
+    SV.items = el('details', { class: 'acc' }, el('summary', null, U.itemsTitle), itemsBody);
+    if (wasOpen.items) SV.items.open = true;
+    root.appendChild(SV.items);
+
+    /* 自分の項目を足す */
+    var max = CONFIG.limits.customFoods;
+    var nameIn = el('input', { type: 'text', id: 'custom-name', maxlength: CONFIG.limits.customNameChars, placeholder: U.customPlaceholder, autocomplete: 'off' });
+    var msg = el('p', { class: 'hint-warn', role: 'alert' }); msg.hidden = true;
+    function addCustom() {
+      reloadStore();   // ほかのタブで足した項目と、番号や名前が重ならないよう、先に読み直す
+      var res = Logic.newCustomFood(settings(), nameIn.value);
+      if (!res.ok) {
+        msg.textContent = res.reason === 'dup' ? U.customErrDup : (res.reason === 'max' ? F(U.customErrMax, { max: max }) : U.customErrEmpty);
+        msg.hidden = false; nameIn.focus(); return;
+      }
+      if (!change(function () { settings().customFoods.push(res.item); })) return;
+      renderSettings(); Kit.toast(F(U.customAdded, { name: res.item.name }));
+    }
+    nameIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addCustom(); } });
+    var customBody = el('div', { class: 'acc-body' }, el('p', { class: 'small' }, F(U.customLead, { max: max })),
+      el('label', { class: 'field', for: 'custom-name' }, el('span', { class: 'label' }, U.customLabel)),
+      el('div', { class: 'row' }, el('div', { class: 'grow' }, nameIn), el('button', { type: 'button', class: 'btn btn-primary', onclick: addCustom }, U.customAdd)), msg);
+    if (st.customFoods.length) {
+      customBody.appendChild(el('p', { class: 'group-label' }, U.customMine));
+      st.customFoods.forEach(function (c) {
+        customBody.appendChild(el('div', { class: 'mine' }, el('span', { class: 'grow' }, c.name),
+          el('button', { type: 'button', class: 'btn btn-quiet', 'aria-label': c.name + ' ' + U.customDel, onclick: function () {
+            Kit.confirm({ title: F(U.customDelTitle, { name: c.name }), body: U.customDelBody, ok: U.customDel, cancel: U.cancel, danger: true }).then(function (yes) {
+              if (!yes) return;
+              if (!change(function () { Logic.removeCustomFood(store.data, c.id); })) return;
+              state.draft.foods = state.draft.foods.filter(function (f) { return f !== c.id; });
+              state.dirty = !Logic.sameDay(state.draft, savedDay(state.date));
+              renderSettings();
+            });
+          } }, U.customDel)));
+      });
+    }
+    SV.custom = el('details', { class: 'acc' }, el('summary', null, U.customTitle), customBody);
+    if (wasOpen.custom) SV.custom.open = true;
+    root.appendChild(SV.custom);
+
+    /* ホーム画面に追加する */
+    root.appendChild(el('details', { class: 'acc' }, el('summary', null, U.homeTitle), el('div', { class: 'acc-body' }, Kit.homeGuide())));
+
+    /* 記録の書き出し・読み込み */
+    var fileIn = el('input', { type: 'file', accept: '.json,application/json', class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true', onchange: function () {
+      var f = fileIn.files && fileIn.files[0];
+      fileIn.value = '';
+      if (!f) return;
+      Kit.importJsonFile(f, CONFIG.appId, Logic.validate).then(function (data) {
+        var clean = Logic.migrate(data), n = Logic.countDays(clean), have = Logic.countDays(store.data);
+        return Kit.confirm({ title: U.importTitle, body: F(U.importBody, { n: n, have: have }), ok: U.importOk, cancel: U.cancel }).then(function (yes) {
+          if (!yes) return;
+          var snap = JSON.stringify(store.data);
+          if (!store.replace(clean)) { store.data = JSON.parse(snap); return; }
+          loadDraft(Kit.today()); state.month = Kit.ymOf(Kit.today());
+          renderSettings(); Kit.toast(F(U.imported, { n: n }), 4000);
+        });
+      }).catch(function (e) {
+        Kit.info({ title: U.importErrTitle, body: el('div', { class: 'stack' }, el('p', null, e && e.message ? String(e.message) : ''), el('p', { class: 'small' }, F(U.importErrHint, { name: CONFIG.exportName }))) });
+      });
+    } });
+    root.appendChild(card(U.dataTitle, false, el('p', { class: 'lead' }, U.dataLead),
+      el('div', { class: 'stack' },
+        el('button', { type: 'button', class: 'btn btn-primary btn-block', onclick: function () { Kit.exportJson(store, CONFIG.exportName); Kit.toast(U.exported); } }, U.exportBtn),
+        el('button', { type: 'button', class: 'btn btn-block', onclick: function () { fileIn.click(); } }, U.importBtn),
+        el('button', { type: 'button', class: 'btn btn-block', onclick: function () {
+          if (Logic.countDays(store.data) === 0) { Kit.toast(U.csvNone); return; }
+          Kit.download(CONFIG.exportName + '_' + Kit.today() + '.csv', Kit.toCsv(Logic.csvRows(store.data)), 'text/csv');
+          Kit.toast(U.exported);
+        } }, U.csvBtn)),
+      fileIn));
+
+    /* すべての記録を消す */
+    root.appendChild(card(U.wipeTitle, false, el('p', { class: 'lead' }, U.wipeLead),
+      el('button', { type: 'button', class: 'btn btn-danger btn-block', onclick: function () {
+        Kit.confirm({ title: U.wipeConfirmTitle, body: F(U.wipeConfirmBody, { n: Logic.countDays(store.data) }), ok: U.wipeOk, cancel: U.cancel, danger: true }).then(function (yes) {
+          if (!yes) return;
+          store.reset();
+          loadDraft(Kit.today()); state.month = Kit.ymOf(Kit.today());
+          renderSettings(); Kit.toast(U.wiped);
+        });
+      } }, U.wipeBtn)));
+
+    /* このアプリについて */
+    var about = card(U.aboutTitle, false);
+    U.about.forEach(function (t) { about.appendChild(el('p', { class: 'gap-b8' }, F(t, { clinic: CONFIG.clinicName }))); });
+    about.appendChild(el('p', { class: 'small' }, CONFIG.clinicName));
+    root.appendChild(about);
+  }
+
+  /* ================= 全体 ================= */
+  function footNotes() {
+    var N = CONFIG.notes;
+    Kit.$$('.foot-notes').forEach(function (box) {
+      Kit.clear(box);
+      [N.disclaimer, N.restrict, N.special, N.medicine].forEach(function (t) { if (t) box.appendChild(el('p', null, t)); });
+      if (N.urgent) box.appendChild(el('p', { class: 'urgent' }, N.urgent));
+    });
+  }
+  function onShow(name) {
+    var dayChanged = syncToday();
+    if (name === 'today') {
+      buildToday();
+      if (dayChanged && state.dirty) Kit.toast(F(U.dayChangedStay, { date: Kit.jpDate(state.date) }), 6000);
+      return;
+    }
+    if (state.dirty) Kit.toast(U.unsavedToast, 4000);
+    if (name === 'review') renderReview();
+    else if (name === 'doctor') renderDoctor();
+    else if (name === 'settings') renderSettings();
+  }
+  function init() {
+    document.title = CONFIG.appName;
+    var metaTitle = $('meta[name="apple-mobile-web-app-title"]');
+    if (metaTitle && CONFIG.shortName) metaTitle.setAttribute('content', CONFIG.shortName);
+    $('#clinic-name').textContent = CONFIG.clinicName;
+    $('#app-name').textContent = CONFIG.appName;
+    Kit.$$('.tabbar button[data-view]').forEach(function (b) {
+      var k = b.getAttribute('data-view'), s = b.querySelector('span');
+      if (s && CONFIG.tabs[k]) s.textContent = CONFIG.tabs[k];
+    });
+    Kit.$$('.view[data-view]').forEach(function (v) {
+      var k = v.getAttribute('data-view'), h = v.querySelector('h2.view-title');
+      if (h && CONFIG.viewTitles[k]) h.textContent = CONFIG.viewTitles[k];
+    });
+    Kit.showDemoBanner();
+    footNotes();
+    loadDraft(Kit.today());
+    renderGuide();
+    state.tabs = Kit.initTabs({ onShow: onShow });
+    /* アプリを離れた時刻を覚えておき、戻ってきたら、保存データの読み直し・日付の確認をする */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { state.hiddenAt = Date.now(); return; }
+      var away = state.hiddenAt ? Date.now() - state.hiddenAt : 0;
+      state.hiddenAt = 0;
+      resume(Math.max(1, away));
+    });
+    /* 「戻る」で、前に開いていたままの画面が出てきたとき */
+    window.addEventListener('pageshow', function (e) { if (e && e.persisted) resume(1); });
+    /* 画面を出したまま夜中をまたいだとき（1分ごとに日付を確かめる） */
+    setInterval(function () { if (!document.hidden && Kit.today() !== state.lastToday) resume(0); }, 60000);
+    /* ブラウザのメニューから印刷したときも、白紙にならないよう、開いている画面を印刷する */
+    window.addEventListener('beforeprint', function () {
+      if ($('.view.is-print')) return;
+      var v = $('.view.is-active'); if (!v) return;
+      v.classList.add('is-print');
+      var done = function () { v.classList.remove('is-print'); window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+    });
+  }
+  init();
+})();
+</script>
+</body>
+</html>
